@@ -1,4 +1,3 @@
-# services/ai_service.py
 import os
 
 from dotenv import load_dotenv
@@ -42,6 +41,10 @@ class AIService:
                         response_schema=AIExplanationSchema,
                     ),
                 )
+                if not response.text:  # fixed
+                    raise ThirdPartyServiceError(  # fixed
+                        message=f"Model '{model_name}' returned an empty response."  # fixed
+                    )  # fixed
                 return AIExplanationSchema.model_validate_json(response.text)
             except Exception as e:
                 last_exception = e

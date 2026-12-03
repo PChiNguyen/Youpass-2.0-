@@ -12,7 +12,11 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL") or getattr(settings, "SQLALCHEMY_DATABASE_URL", None)
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or getattr(settings, "SQLALCHEMY_DATABASE_URL", None)
+    or "sqlite:///./test.db"
+)
 engine = create_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
 Sessionlocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 

@@ -1,14 +1,15 @@
 # tests/test_submission_service.py
-import pytest
 import uuid
+
+import pytest
 from sqlalchemy.orm import Session
 
-from db.models.user import User
-from services.submission_service import SubmissionService
-from schemas.submission_schemas import SubmissionCreate
-from repo.test_repo import TestRepo
-from db.models.test import SkillType
 from core.exceptions import ResourceNotFoundError
+from db.models.test import SkillType
+from db.models.user import User
+from repo.test_repo import TestRepo
+from schemas.submission_schemas import SubmissionCreate
+from services.submission_service import SubmissionService
 
 
 def test_create_submission_with_auto_grading(db_session: Session, mock_user: User):
@@ -18,16 +19,13 @@ def test_create_submission_with_auto_grading(db_session: Session, mock_user: Use
     test_obj = test_repo.create(
         title="Graded Reading Test",
         skill_type=SkillType.READING,
-        content={"questions": [{"id": "q1", "correct_answer": "True"}]}
+        content={"questions": [{"id": "q1", "correct_answer": "True"}]},
     )
 
     service = SubmissionService(db_session)
-    payload = SubmissionCreate(
-        test_id=test_obj.id,
-        user_answers={"q1": "True"}
-    )
+    payload = SubmissionCreate(test_id=test_obj.id, user_answers={"q1": "True"})
     submission = service.create_submission(mock_user.id, payload)
-    
+
     assert submission.id is not None
     assert submission.raw_score == 1.0
     assert submission.achieved_band is not None

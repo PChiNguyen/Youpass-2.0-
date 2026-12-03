@@ -1,6 +1,5 @@
 # repo/submission_repo.py
 import uuid
-from typing import List
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -21,12 +20,14 @@ class SubmissionRepo:
             self.db.commit()
             self.db.refresh(submission)
             return submission
-        except IntegrityError:
+        except IntegrityError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message="Invalid user_id or test_id foreign key reference.")
+            raise DatabaseValidationError(
+                message="Invalid user_id or test_id foreign key reference."
+            ) from e
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to create submission: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to create submission: {e!s}") from e
 
     def get_by_id(self, submission_id: uuid.UUID) -> Submission | None:
         """Retrieves a submission by its unique ID."""
@@ -69,4 +70,4 @@ class SubmissionRepo:
             return True
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to delete submission: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to delete submission: {e!s}") from e

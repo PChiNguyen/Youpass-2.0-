@@ -1,6 +1,7 @@
 # core/exceptions.py
 from typing import Any
 
+
 class AppException(Exception):
     """Base domain exception for Youpass 2.0."""
 

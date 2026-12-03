@@ -1,6 +1,5 @@
 # repo/test_repo.py
 import uuid
-from typing import List
 
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -25,7 +24,7 @@ class TestRepo:
             return test
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to create test: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to create test: {e!s}") from e
 
     def get_by_id(self, test_id: uuid.UUID) -> Test | None:
         """Retrieves a single test by ID."""
@@ -56,7 +55,7 @@ class TestRepo:
             return test
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to update test: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to update test: {e!s}") from e
 
     def delete(self, test_id: uuid.UUID) -> bool:
         """Deletes a test record."""
@@ -70,4 +69,4 @@ class TestRepo:
             return True
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to delete test: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to delete test: {e!s}") from e

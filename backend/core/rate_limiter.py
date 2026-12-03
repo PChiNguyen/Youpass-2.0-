@@ -1,7 +1,9 @@
 # core/rate_limiter.py
-from fastapi import HTTPException, Request, Depends
 import redis
+from fastapi import Depends, HTTPException, Request
+
 from core.redis import get_redis_client
+
 
 class RateLimiter:
     def __init__(self, requests_limit: int = 3, window_seconds: int = 20):
@@ -23,15 +25,12 @@ class RateLimiter:
         # Chặn request nếu vượt quá giới hạn
         if request_count > self.requests_limit:
             ttl = redis_db.ttl(rate_key)
-            
+
             # 1. TẠO THÔNG BÁO LỖI
             log_message = f"🚫 [ANTI-SPAM TRIGGERED] IP {client_ip} bị chặn do spam route {request.url.path}. Vui lòng thử lại sau {ttl} giây!"
-            
+
             # 2. IN RA CONSOLE SERVER (RENDER LOGS SẼ THẤY DÒNG NÀY)
             print(log_message)
 
             # 3. TRẢ LỖI VỀ BÊN CLIENT (BROWSER / POSTMAN)
-            raise HTTPException(
-                status_code=429,
-                detail=log_message
-            )
+            raise HTTPException(status_code=429, detail=log_message)

@@ -1,4 +1,5 @@
 import os
+
 from dotenv import load_dotenv
 from google import genai
 
@@ -19,7 +20,7 @@ print("🔍 Querying available models for your API key...\n")
 try:
     # Fetch and list all available models
     models_pager = client.models.list()
-    
+
     count = 0
     for model in models_pager:
         # Extract model name directly

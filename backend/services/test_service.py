@@ -1,16 +1,17 @@
 # services/test_service.py
 import uuid
-from typing import Optional, List
+
 from sqlalchemy.orm import Session
 
 from core.exceptions import ResourceNotFoundError
+from db.models.test import SkillType, Test
 from repo.test_repo import TestRepo
 from schemas.test_schemas import TestCreate, TestUpdate
-from db.models.test import Test, SkillType
 
 
 class TestService:
     __test__ = False
+
     def __init__(self, db_session: Session):
         # Initialize the test repository with the database session
         self.test_repo = TestRepo(db_session)
@@ -32,8 +33,8 @@ class TestService:
         return test
 
     def get_all_tests(
-        self, skill_type: Optional[SkillType] = None, skip: int = 0, limit: int = 100
-    ) -> List[Test]:
+        self, skill_type: SkillType | None = None, skip: int = 0, limit: int = 100
+    ) -> list[Test]:
         """
         Retrieves a paginated list of tests, optionally filtered by skill type (reading, listening, etc.).
         """
