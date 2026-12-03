@@ -1,40 +1,44 @@
 # schemas/user_schemas.py
-from pydantic import BaseModel, EmailStr, ConfigDict
+from datetime import date
 from uuid import UUID
-from datetime import date, datetime
-from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, EmailStr
+
 
 class UserBase(BaseModel):
     email: EmailStr
-    full_name: Optional[str] = None
-    avatar_url: Optional[str] = None
-    target_overall: Optional[float] = None
-    target_reading: Optional[float] = None
-    target_listening: Optional[float] = None
-    target_writing: Optional[float] = None
-    target_speaking: Optional[float] = None
-    exam_date: Optional[date] = None
+    full_name: str | None = None
+    avatar_url: str | None = None
+    target_overall: float | None = None
+    target_reading: float | None = None
+    target_listening: float | None = None
+    target_writing: float | None = None
+    target_speaking: float | None = None
+    exam_date: date | None = None
+
 
 # 🟢 1. Schema for standard registration (Password is REQUIRED)
 class UserRegister(UserBase):
     password: str
 
+
 # 🟢 2. Schema for internal/OAuth user creation (Password remains optional)
 class UserCreate(UserBase):
-    password: Optional[str] = None
+    password: str | None = None
 
 
 class UserUpdate(BaseModel):
-    email: Optional[EmailStr] = None
-    password: Optional[str] = None
-    full_name: Optional[str] = None
-    avatar_url: Optional[str] = None
-    target_overall: Optional[float] = None
-    target_reading: Optional[float] = None
-    target_listening: Optional[float] = None
-    target_writing: Optional[float] = None
-    target_speaking: Optional[float] = None
-    exam_date: Optional[date] = None
+    email: EmailStr | None = None
+    password: str | None = None
+    full_name: str | None = None
+    avatar_url: str | None = None
+    target_overall: float | None = None
+    target_reading: float | None = None
+    target_listening: float | None = None
+    target_writing: float | None = None
+    target_speaking: float | None = None
+    exam_date: date | None = None
+
 
 class UserResponse(UserBase):
     id: UUID

@@ -1,10 +1,10 @@
 import os
 from logging.config import fileConfig
 
-from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
+from alembic import context
 from core.config import settings
 from db.base import Base
 from db.models.submission import Submission  # noqa: F401

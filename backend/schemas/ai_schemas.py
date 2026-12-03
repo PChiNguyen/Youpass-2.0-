@@ -1,10 +1,10 @@
 from pydantic import BaseModel
 
 
-
 class PayloadDetail(BaseModel):
     field_name: str
     description: str
+
 
 class AIExplanationSchema(BaseModel):
     summary: str

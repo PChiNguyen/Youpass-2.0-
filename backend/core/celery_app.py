@@ -1,5 +1,6 @@
-import os
 import logging
+import os
+
 from celery import Celery
 
 logger = logging.getLogger(__name__)
@@ -10,9 +11,9 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 # Initialize Celery app instance
 celery_app = Celery(
     "_backend_worker",
-    broker=REDIS_URL,   # Task queue
-    backend=REDIS_URL, # Result storage
-    include=["workers.tasks"]  # 🟢 ADDED: Tells Celery where your task code is located!   
+    broker=REDIS_URL,  # Task queue
+    backend=REDIS_URL,  # Result storage
+    include=["workers.tasks"],  # 🟢 ADDED: Tells Celery where your task code is located!
 )
 
 # Global configuration settings

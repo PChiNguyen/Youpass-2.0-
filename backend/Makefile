@@ -36,6 +36,9 @@ lint:
 
 format-check:
 	ruff format --check .
+fix:
+	ruff check --fix .
+	ruff format .
 
 typecheck:
 	mypy api core db repo schemas services workers main.py

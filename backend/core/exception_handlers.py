@@ -1,17 +1,19 @@
 # core/exception_handlers.py
 import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from core.exceptions import (
     AppException,
-    ResourceNotFoundError,
     ConflictError,
     DatabaseValidationError,
+    ResourceNotFoundError,
 )
 from services.ai_service import AIService
 
 logger = logging.getLogger("uvicorn.error")
+
 
 def _get_ai_suggestion(request: Request, exc: AppException) -> str:
     """Safely invokes AIService to generate error diagnostic without failing HTTP response."""
@@ -19,11 +21,12 @@ def _get_ai_suggestion(request: Request, exc: AppException) -> str:
         ai_service = AIService()
         context = f"Route: {request.url.path} | Message: {exc.message} | Payload: {exc.payload}"
         analysis = ai_service.generate_smart_error_payload(context)
-    
+
         return analysis.suggested_fix
     except Exception as e:
         logger.warning(f"AI exception diagnostic skipped: {str(e)}")
         return "Review system logs for details."
+
 
 def register_exception_handlers(app: FastAPI) -> None:
 

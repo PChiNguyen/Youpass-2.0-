@@ -3,13 +3,12 @@ from dotenv import load_dotenv
 # 1. Load .env BEFORE importing database modules
 load_dotenv()
 
-from db.session import Sessionlocal
-from db.models.user import User  # noqa: F401 - register SQLAlchemy relationship mappers
 from db.models.submission import Submission  # noqa: F401
-from db.models.test import Test, SkillType
+from db.models.test import SkillType, Test
+from db.models.user import User  # noqa: F401 - register SQLAlchemy relationship mappers
+from db.session import Sessionlocal
 from schemas.test_schemas import TestCreate
 from services.test_service import TestService
-
 
 MOCK_TESTS = [
     {

@@ -1,6 +1,5 @@
 # repo/user_repo.py
 import uuid
-from typing import List
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -21,12 +20,12 @@ class UserRepo:
             self.db.commit()
             self.db.refresh(user)
             return user
-        except IntegrityError:
+        except IntegrityError as e:
             self.db.rollback()
-            raise ConflictError(message="A user with this email already exists.")
+            raise ConflictError(message="A user with this email already exists.") from e
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to create user: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to create user: {e!s}") from e
 
     def get_by_id(self, user_id: uuid.UUID) -> User | None:
         """Retrieves a single user by primary key."""
@@ -50,12 +49,14 @@ class UserRepo:
             self.db.commit()
             self.db.refresh(user)
             return user
-        except IntegrityError:
+        except IntegrityError as e:
             self.db.rollback()
-            raise ConflictError(message="Email address is already in use by another account.")
+            raise ConflictError(
+                message="Email address is already in use by another account."
+            ) from e
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to update user: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to update user: {e!s}") from e
 
     def delete(self, user_id: uuid.UUID) -> bool:
         """Deletes a user record by ID."""
@@ -69,4 +70,4 @@ class UserRepo:
             return True
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise DatabaseValidationError(message=f"Failed to delete user: {e!s}")
+            raise DatabaseValidationError(message=f"Failed to delete user: {e!s}") from e

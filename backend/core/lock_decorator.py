@@ -1,7 +1,8 @@
 # core/lock_decorator.py
 import functools
 import logging
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from fastapi import HTTPException, status
 
@@ -18,6 +19,7 @@ def distributed_lock(
     """
     Reusable decorator to enforce Redis Distributed Locking on critical backend operations.
     """
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args, **kwargs) -> Any:
@@ -37,13 +39,17 @@ def distributed_lock(
 
             acquired = lock.acquire(blocking=True)
             if not acquired:
-                logger.warning(f"❌ [REDIS LOCK FAILED] Lock busy for key: '{formatted_key}'. Returning 409 Conflict.")
+                logger.warning(
+                    f"❌ [REDIS LOCK FAILED] Lock busy for key: '{formatted_key}'. Returning 409 Conflict."
+                )
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Resource is currently being updated by another process. Please try again.",
                 )
 
-            logger.info(f"✅ [REDIS LOCK ACQUIRED] Lock secured for key: '{formatted_key}'. Executing target function...")
+            logger.info(
+                f"✅ [REDIS LOCK ACQUIRED] Lock secured for key: '{formatted_key}'. Executing target function..."
+            )
             try:
                 return func(*args, **kwargs)
             finally:
@@ -52,7 +58,9 @@ def distributed_lock(
                         lock.release()
                         logger.info(f"🔓 [REDIS LOCK RELEASED] Key: {formatted_key}")
                 except Exception as err:
-                    logger.warning(f"⚠️ [REDIS LOCK WARNING] Could not release key '{formatted_key}': {err}")
+                    logger.warning(
+                        f"⚠️ [REDIS LOCK WARNING] Could not release key '{formatted_key}': {err}"
+                    )
 
         return wrapper
 

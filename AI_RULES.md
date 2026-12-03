@@ -21,6 +21,7 @@ Any AI assistant working in this repo must follow these rules strictly.
 2. **Use the Existing Stack Only:**
    - Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic v2, Alembic, PostgreSQL/SQLite, `python-jose`, `passlib[bcrypt]`.
    - Frontend: Next.js 16 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS v4, Zustand v5, Lucide React, native `fetch` via `frontend/lib/api/client.ts`.
+- **Zero Unapproved Dependencies:** Never add packages to `package.json` or `requirements.txt`, never modify `pyproject.toml` dependencies, and never run package install commands unless explicitly approved. Prefer existing dependencies and standard Web/Python APIs first, and state exact package names + versions + why existing tools are insufficient before asking.
 3. **Strict Types & Clean English:** Never use `any` or `as any` in TypeScript. Keep all UI labels, placeholders, and error messages in natural English.
 
 ---
@@ -56,3 +57,10 @@ When implementing a feature, fixing a bug, or touching shared contracts:
 2. **Check Contract & State Drift:** Verify that field names, types, enums, auth states (`token` / `401` / guest vs. logged-in), and user-facing copy/notes still match across backend schemas, frontend types, and UI components.
 3. **Name Assumptions & Trade-offs Explicitly:** When touching temporary MVP shortcuts or edge cases (e.g., `< 40` question drill band logic, `correct_answer` exposure, or unbuilt routes), state the trade-off in 1 line and keep related UI/tests in sync.
 4. **Verify Across Layers:** After editing, run the relevant static gates (`verify` / `typecheck` / `lint`) plus targeted unit/integration or flow tests—not just a single isolated check.
+
+
+## 8. Automated Debugging & Anti-Cheating Rules
+1. Check `KNOWN_PITFALLS.md` and trace the full layer flow before proposing a fix.
+2. Fix root causes only—never silence errors with `as any`, `# type: ignore`, `eslint-disable`, or broad `try/except: pass`.
+3. Never delete or weaken test assertions to pass `verify`. If an existing test conflicts with the codebase, stop and ask the user whether the code or the test is the source of truth.
+4. After fixing a recurring bug, propose 1 escalation: a lint rule, a `pytest`/Playwright regression test, or a short entry in `KNOWN_PITFALLS.md` (delete the entry once automated).

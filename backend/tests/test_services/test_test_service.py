@@ -1,13 +1,13 @@
 # tests/test_test_service.py
-import pytest
 import uuid
+
+import pytest
 from sqlalchemy.orm import Session
 
-from services.test_service import TestService
-from schemas.test_schemas import TestCreate
-from db.models.test import SkillType
 from core.exceptions import ResourceNotFoundError
-from db.models.test import Test
+from db.models.test import SkillType, Test
+from schemas.test_schemas import TestCreate
+from services.test_service import TestService
 
 
 def test_create_test_success(db_session: Session):
@@ -16,10 +16,10 @@ def test_create_test_success(db_session: Session):
     payload = TestCreate(
         title="Listening Test Practice 1",
         skill_type=SkillType.LISTENING,
-        content={"questions": [{"id": "q1", "correct_answer": "B"}]}
+        content={"questions": [{"id": "q1", "correct_answer": "B"}]},
     )
     test_obj = service.create_test(payload)
-    
+
     assert test_obj.id is not None
     assert test_obj.title == "Listening Test Practice 1"
     assert test_obj.skill_type == SkillType.LISTENING

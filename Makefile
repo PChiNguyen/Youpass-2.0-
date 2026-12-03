@@ -7,3 +7,10 @@ verify-frontend:
 	cd frontend && npm run verify
 
 verify: verify-backend verify-frontend
+
+check: 
+	powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1
+fix:
+	powershell -NoProfile -ExecutionPolicy Bypass -File .\fix.ps1 
+summarize: 
+	npx repomix

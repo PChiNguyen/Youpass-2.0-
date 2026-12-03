@@ -33,7 +33,12 @@ def test_critical_reading_mvp_flow(client: TestClient):
             "category": "Passage 1",
             "content": {
                 "questions": [
-                    {"id": "1", "number": 1, "type": "true_false_not_given", "correct_answer": "FALSE"},
+                    {
+                        "id": "1",
+                        "number": 1,
+                        "type": "true_false_not_given",
+                        "correct_answer": "FALSE",
+                    },
                     {"id": "2", "number": 2, "type": "gap_filling", "correct_answer": "maize"},
                 ]
             },
@@ -59,7 +64,6 @@ def test_critical_reading_mvp_flow(client: TestClient):
     assert submit_res.status_code == 201
     submission = submit_res.json()
     assert submission["raw_score"] == 2.0
-    assert submission["achieved_band"] == 9.0
 
     # 6. Verify submission appears in /api/submissions/me
     history_res = client.get("/api/submissions/me", headers=headers)

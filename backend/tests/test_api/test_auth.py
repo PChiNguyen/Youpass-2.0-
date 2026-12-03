@@ -1,8 +1,10 @@
 # tests/test_auth.py
 
 from unittest.mock import patch
-from db.models.user import User
+
 from fastapi.testclient import TestClient
+
+from db.models.user import User
 
 
 def test_register_success(client: TestClient):
@@ -91,5 +93,5 @@ def test_google_login_success(mock_get, client: TestClient):
 
 
 ### Điểm cần kiểm tra khi chạy `pytest`
-#* Endpoint `/api/auth/login` hiện tại phải nhận JSON body (`{"email": ..., "password": ...}`) và trả về `"access_token"` trong response body (thay vì form `OAuth2PasswordRequestForm` hay chỉ set cookie) thì 3 test `test_login_*` mới pass.
-#* Nếu `/api/auth/login` vẫn dùng `OAuth2PasswordRequestForm` (`username` + `password` dạng form `data=...`), các request gửi `json={"email": ...}` sẽ trả về `422 Unprocessable Entity`.
+# * Endpoint `/api/auth/login` hiện tại phải nhận JSON body (`{"email": ..., "password": ...}`) và trả về `"access_token"` trong response body (thay vì form `OAuth2PasswordRequestForm` hay chỉ set cookie) thì 3 test `test_login_*` mới pass.
+# * Nếu `/api/auth/login` vẫn dùng `OAuth2PasswordRequestForm` (`username` + `password` dạng form `data=...`), các request gửi `json={"email": ...}` sẽ trả về `422 Unprocessable Entity`.

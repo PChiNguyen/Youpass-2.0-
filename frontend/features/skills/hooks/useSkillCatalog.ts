@@ -64,7 +64,15 @@ export function useSkillCatalog({
   }, [skillType, token]);
 
   useEffect(() => {
-    fetchTests();
+    let active = true;
+    (async () => {
+      if (active) {
+        await fetchTests();
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [fetchTests]);
 
   const activeCategory = fixedCategory ?? categoryFilter;
