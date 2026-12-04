@@ -3,7 +3,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SkillType, TestItem } from '@/types/test';
-import { getMySubmissions, getTestsBySkill } from '../api';
+import { getMySubmissions, getTestsBySkill } from '@/features/skills/api';
+
+export interface TestCompletionSummary {
+  bestBand: number | null;
+  bestRawScore: number | null;
+}
 
 interface UseSkillCatalogOptions {
   skillType: SkillType;
@@ -17,7 +22,9 @@ export function useSkillCatalog({
   const token = useAuthStore((state) => state.token);
 
   const [tests, setTests] = useState<TestItem[]>([]);
-  const [completedBands, setCompletedBands] = useState<Record<string, number>>({});
+  const [completedMap, setCompletedMap] = useState<
+    Record<string, TestCompletionSummary>
+  >({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,18 +43,27 @@ export function useSkillCatalog({
       if (token) {
         try {
           const submissions = await getMySubmissions(token);
-          const bandMap: Record<string, number> = {};
+          const summaryMap: Record<string, TestCompletionSummary> = {};
           for (const sub of submissions) {
-            if (sub.achieved_band !== null) {
-              bandMap[sub.test_id] = Math.max(
-                bandMap[sub.test_id] ?? 0,
-                sub.achieved_band
-              );
-            } else if (!(sub.test_id in bandMap)) {
-              bandMap[sub.test_id] = 0;
-            }
+            const prev = summaryMap[sub.test_id] ?? {
+              bestBand: null,
+              bestRawScore: null,
+            };
+            summaryMap[sub.test_id] = {
+              bestBand:
+                sub.achieved_band !== null
+                  ? Math.max(
+                      prev.bestBand ?? sub.achieved_band,
+                      sub.achieved_band
+                    )
+                  : prev.bestBand,
+              bestRawScore:
+                sub.raw_score !== null
+                  ? Math.max(prev.bestRawScore ?? sub.raw_score, sub.raw_score)
+                  : prev.bestRawScore,
+            };
           }
-          setCompletedBands(bandMap);
+          setCompletedMap(summaryMap);
         } catch {
           // If token is expired, still show the public test catalog
         }
@@ -82,7 +98,7 @@ export function useSkillCatalog({
       return false;
     }
 
-    const isCompleted = test.id in completedBands;
+    const isCompleted = test.id in completedMap;
     if (statusTab === 'completed' && !isCompleted) return false;
     if (statusTab === 'uncompleted' && isCompleted) return false;
 
@@ -96,7 +112,7 @@ export function useSkillCatalog({
 
   return {
     filteredTests,
-    completedBands,
+    completedMap,
     loading,
     error,
     statusTab,

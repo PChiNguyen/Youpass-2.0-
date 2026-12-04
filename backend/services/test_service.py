@@ -1,4 +1,5 @@
 # services/test_service.py
+import re
 import uuid
 
 from sqlalchemy.orm import Session
@@ -7,6 +8,11 @@ from core.exceptions import ResourceNotFoundError
 from db.models.test import SkillType, Test
 from repo.test_repo import TestRepo
 from schemas.test_schemas import TestCreate, TestUpdate
+
+
+def _build_default_slug(title: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:80] or "test"
+    return f"{base}-{uuid.uuid4().hex[:6]}"
 
 
 class TestService:
@@ -21,6 +27,8 @@ class TestService:
         Creates a new IELTS exam test record.
         """
         test_data = test_info.model_dump(exclude_unset=True)
+        if not test_data.get("slug"):
+            test_data["slug"] = _build_default_slug(test_info.title)
         return self.test_repo.create(**test_data)
 
     def get_test_by_id(self, test_id: uuid.UUID) -> Test:

@@ -1,8 +1,8 @@
 'use client';
 
 import { Search, BookOpen, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
-import { useSkillCatalog } from '../hooks/useSkillCatalog';
-import TestCard from './TestCard';
+import { useSkillCatalog } from '@/features/skills/hooks/useSkillCatalog';
+import TestCard from '@/features/skills/components/TestCard';
 
 interface ReadingCatalogProps {
   title: string;
@@ -17,7 +17,7 @@ export default function ReadingCatalog({
 }: ReadingCatalogProps) {
   const {
     filteredTests,
-    completedBands,
+    completedMap,
     loading,
     error,
     statusTab,
@@ -141,9 +141,7 @@ export default function ReadingCatalog({
             <TestCard
               key={test.id}
               test={test}
-              achievedBand={
-                test.id in completedBands ? completedBands[test.id] : null
-              }
+              completion={completedMap[test.id] ?? null}
             />
           ))}
         </div>

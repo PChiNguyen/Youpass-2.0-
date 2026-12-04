@@ -1,16 +1,48 @@
+from typing import Any
+
+
 class GradingService:
     case_insensitive_match = True
 
     @classmethod
-    def calculate_raw_score(cls, questions: list, user_answers: dict) -> float:
+    def _normalize_answer(cls, value: Any, question_type: str | None = None) -> str:
+        """Normalizes single or multi-select answers for comparison."""
+        if value is None:
+            return ""
+
+        if isinstance(value, list):
+            tokens = [str(item).strip().lower() for item in value if str(item).strip()]
+            return ",".join(sorted(tokens))
+
+        text = str(value).strip().lower()
+        if not text:
+            return ""
+
+        if question_type == "multiple_choice_many":
+            tokens = [part.strip() for part in text.split(",") if part.strip()]
+            return ",".join(sorted(tokens))
+
+        return text
+
+    @classmethod
+    def calculate_raw_score(
+        cls, questions: list[dict[str, Any]], user_answers: dict[str, Any]
+    ) -> float:
         """Compares user answers against correct answers in test content JSON."""
         correct_count = 0
         for q in questions:
             q_id = q.get("id")
-            correct_ans = str(q.get("correct_answer", "")).strip().lower()
-            user_ans = str(user_answers.get(q_id, "")).strip().lower()
+            if q_id is None:
+                continue
 
-            if user_ans and user_ans == correct_ans:
+            q_type = q.get("type")
+            correct_ans = cls._normalize_answer(q.get("correct_answer"), q_type)
+            raw_user_val = (
+                user_answers[q_id] if q_id in user_answers else user_answers.get(str(q_id))
+            )
+            user_ans = cls._normalize_answer(raw_user_val, q_type)
+
+            if user_ans and correct_ans and user_ans == correct_ans:
                 correct_count += 1
         return float(correct_count)
 
@@ -20,17 +52,16 @@ class GradingService:
         raw_score: float,
         skill_type: str,
         total_questions: int = 40,
-    ) -> float:
-        """Converts raw score to IELTS band score; uses raw score directly when total_questions < 40."""
+    ) -> float | None:
+        """Converts raw score to IELTS band score for full (>= 40 question) tests; returns None for drills."""
         if skill_type not in ["reading", "listening"]:
             return 0.0
 
+        if total_questions < 40:
+            return None
+
         score_for_band = (
-            raw_score
-            if total_questions < 40
-            else (raw_score / total_questions) * 40.0
-            if total_questions > 0 and total_questions != 40
-            else raw_score
+            raw_score if total_questions == 40 else (raw_score / total_questions) * 40.0
         )
 
         if score_for_band >= 39:

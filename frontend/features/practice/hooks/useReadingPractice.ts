@@ -5,7 +5,48 @@ import { ApiError } from '@/lib/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SubmissionItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
-import { getTestById, submitTestAnswers } from '../api';
+import { getTestById, submitTestAnswers } from '@/features/practice/api';
+
+export function normalizeAnswer(
+  value: string | string[] | undefined | null,
+  questionType?: string
+): string {
+  if (value === undefined || value === null) return '';
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean)
+      .sort()
+      .join(',');
+  }
+
+  const text = value.trim().toLowerCase();
+  if (!text) return '';
+
+  if (questionType === 'multiple_choice_many') {
+    return text
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .sort()
+      .join(',');
+  }
+
+  return text;
+}
+
+export function isAnswerCorrect(
+  userAnswer: string | undefined | null,
+  correctAnswer: string | string[] | undefined | null,
+  questionType?: string
+): boolean {
+  const normalizedUser = normalizeAnswer(userAnswer, questionType);
+  const normalizedCorrect = normalizeAnswer(correctAnswer, questionType);
+  return Boolean(
+    normalizedUser && normalizedCorrect && normalizedUser === normalizedCorrect
+  );
+}
 
 export function useReadingPractice(testId: string | undefined) {
   const token = useAuthStore((state) => state.token);
@@ -153,9 +194,7 @@ export function useReadingPractice(testId: string | undefined) {
     let correctCount = 0;
 
     for (const q of questions) {
-      const correctAns = (q.correct_answer ?? '').trim().toLowerCase();
-      const userAns = (answers[q.id] ?? '').trim().toLowerCase();
-      if (userAns && userAns === correctAns) {
+      if (isAnswerCorrect(answers[q.id], q.correct_answer, q.type)) {
         correctCount += 1;
       }
     }
