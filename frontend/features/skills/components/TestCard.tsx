@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Users } from 'lucide-react';
+import { TestCompletionSummary } from '@/features/skills/hooks/useSkillCatalog';
 import { TestItem } from '@/types/test';
 
 interface TestCardProps {
   test: TestItem;
-  achievedBand?: number | null;
+  completion?: TestCompletionSummary | null;
 }
 
 function getCategoryBadgeStyle(category: string | null): string {
@@ -25,7 +26,7 @@ function getCategoryBadgeStyle(category: string | null): string {
   }
 }
 
-export default function TestCard({ test, achievedBand }: TestCardProps) {
+export default function TestCard({ test, completion }: TestCardProps) {
   const meta = test.content?.meta;
   const attemptsCount = meta?.attempts_count ?? 0;
   const coverGradient = meta?.cover_gradient ?? 'from-blue-600 to-indigo-700';
@@ -34,6 +35,40 @@ export default function TestCard({ test, achievedBand }: TestCardProps) {
   const categoryLabel = test.category || 'Practice Test';
 
   const practiceHref = `/practice/${test.skill_type}/${test.id}`;
+
+  const renderStatusBadge = () => {
+    if (completion?.bestBand !== null && completion?.bestBand !== undefined) {
+      return (
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+          <CheckCircle2 className="w-3.5 h-3.5" /> Band{' '}
+          {completion.bestBand.toFixed(1)}
+        </span>
+      );
+    }
+
+    if (completion) {
+      const scoreLabel =
+        completion.bestRawScore !== null && questionCount > 0
+          ? `Score ${completion.bestRawScore}/${questionCount} (${Math.round(
+              (completion.bestRawScore / questionCount) * 100
+            )}%)`
+          : 'Completed';
+
+      return (
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+          <CheckCircle2 className="w-3.5 h-3.5" /> {scoreLabel}
+        </span>
+      );
+    }
+
+    return (
+      <span className="text-xs font-bold text-gray-400">
+        {meta?.duration_minutes
+          ? `${meta.duration_minutes} mins`
+          : 'Cambridge Simulation'}
+      </span>
+    );
+  };
 
   return (
     <Link
@@ -85,17 +120,7 @@ export default function TestCard({ test, achievedBand }: TestCardProps) {
         </div>
 
         <div className="pt-4 border-t border-gray-50 flex items-center justify-between">
-          {achievedBand !== undefined && achievedBand !== null ? (
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Band {achievedBand.toFixed(1)}
-            </span>
-          ) : (
-            <span className="text-xs font-bold text-gray-400">
-              {meta?.duration_minutes
-                ? `${meta.duration_minutes} mins`
-                : 'Cambridge Simulation'}
-            </span>
-          )}
+          {renderStatusBadge()}
 
           <span className="inline-flex items-center gap-1 text-xs font-extrabold text-blue-600 group-hover:text-blue-700 bg-blue-50 group-hover:bg-blue-100 px-4 py-2 rounded-xl transition-all">
             Practice Now{' '}

@@ -9,6 +9,7 @@ import {
   RotateCcw,
   ArrowLeft,
 } from 'lucide-react';
+import { isAnswerCorrect } from '@/features/practice/hooks/useReadingPractice';
 import { formatDuration } from '@/lib/utils/format';
 import { SubmissionItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
@@ -31,6 +32,8 @@ export default function SubmissionResultView({
   const questions = test.content?.questions ?? [];
   const totalQuestions = questions.length;
   const rawScore = submission.raw_score ?? 0;
+  const showBandCard =
+    totalQuestions >= 40 && submission.achieved_band !== null;
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6">
@@ -79,7 +82,11 @@ export default function SubmissionResultView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              showBandCard ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+            }`}
+          >
             <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 text-center space-y-1">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                 Raw Score
@@ -89,16 +96,16 @@ export default function SubmissionResultView({
               </p>
             </div>
 
-            <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 text-center space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center justify-center gap-1">
-                <Award className="w-3.5 h-3.5" /> Estimated Band
-              </span>
-              <p className="text-3xl font-black text-blue-800">
-                {submission.achieved_band !== null
-                  ? submission.achieved_band.toFixed(1)
-                  : '--'}
-              </p>
-            </div>
+            {showBandCard && submission.achieved_band !== null && (
+              <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 text-center space-y-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center justify-center gap-1">
+                  <Award className="w-3.5 h-3.5" /> Estimated Band
+                </span>
+                <p className="text-3xl font-black text-blue-800">
+                  {submission.achieved_band.toFixed(1)}
+                </p>
+              </div>
+            )}
 
             <div className="bg-gray-50 border border-gray-200/80 rounded-2xl p-5 text-center space-y-1">
               <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
@@ -112,9 +119,9 @@ export default function SubmissionResultView({
             </div>
           </div>
 
-          {!isGuestResult && totalQuestions < 40 && (
-            <p className="text-xs text-gray-400">
-              Note: Band conversion uses the full 40-question IELTS scale on the backend, so short single-passage drills default to the base band.
+          {totalQuestions < 40 && (
+            <p className="text-xs text-gray-500">
+              Single-passage drill (&lt; 40 questions): scored by raw score and accuracy. Full IELTS band conversion applies to complete 40-question tests.
             </p>
           )}
         </div>
@@ -129,9 +136,11 @@ export default function SubmissionResultView({
             {questions.map((q) => {
               const userAns = (submission.user_answers[q.id] ?? '').trim();
               const correctAns = (q.correct_answer ?? '').trim();
-              const isCorrect =
-                userAns.length > 0 &&
-                userAns.toLowerCase() === correctAns.toLowerCase();
+              const isCorrect = isAnswerCorrect(
+                userAns,
+                q.correct_answer,
+                q.type
+              );
 
               return (
                 <div

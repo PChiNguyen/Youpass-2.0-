@@ -1,34 +1,124 @@
-from typing import Any
+import re
+from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from db.models.test import SkillType
+
+SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+class TestMetaSchema(BaseModel):
+    attempts_count: int = Field(default=0, ge=0)
+    duration_minutes: int | None = Field(default=None, ge=1)
+    cover_gradient: str | None = None
+    question_types: list[str] = Field(default_factory=list)
+
+    model_config = ConfigDict(extra="allow")
+
+
+class TestPassageSchema(BaseModel):
+    title: str = Field(min_length=1)
+    paragraphs: list[str] = Field(default_factory=list)
+
+
+class QuestionGroupSchema(BaseModel):
+    id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    type: str = Field(min_length=1)
+    instructions: str = ""
+    question_ids: list[str] = Field(default_factory=list)
+
+
+class TestQuestionSchema(BaseModel):
+    id: str = Field(min_length=1)
+    number: int | None = Field(default=None, ge=1)
+    type: str | None = None
+    prompt: str | None = None
+    options: list[str] | None = None
+    correct_answer: str | list[str] | None = None
+
+    model_config = ConfigDict(extra="allow")
+
+
+class TestContentSchema(BaseModel):
+    meta: TestMetaSchema | None = None
+    passage: TestPassageSchema | None = None
+    audio_url: str | None = None
+    transcript: list[str] | None = None
+    question_groups: list[QuestionGroupSchema] = Field(default_factory=list)
+    questions: list[TestQuestionSchema] = Field(default_factory=list)
+
+    model_config = ConfigDict(extra="allow")
+
+    @model_validator(mode="after")
+    def validate_question_integrity(self) -> "TestContentSchema":
+        seen_ids: set[str] = set()
+        for q in self.questions:
+            if q.id in seen_ids:
+                raise ValueError(f"Duplicate question id '{q.id}' in test content.")
+            seen_ids.add(q.id)
+
+        for group in self.question_groups:
+            for q_id in group.question_ids:
+                if q_id not in seen_ids:
+                    raise ValueError(
+                        f"Question group '{group.id}' references unknown question_id '{q_id}'."
+                    )
+
+        return self
+
+
+def _validate_slug_value(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip().lower()
+    if not cleaned or not SLUG_PATTERN.match(cleaned):
+        raise ValueError(
+            "Slug must contain only lowercase letters, numbers, and single hyphens (e.g. 'bees-on-guard')."
+        )
+    return cleaned
 
 
 # 1. Base Test Schema
 class TestBase(BaseModel):
     __test__ = False
 
-    title: str
-    skill_type: SkillType  # 🟢 Uses SkillType Enum for automatic validation
-    category: str | None = None
-    content: dict[str, Any]
+    title: str = Field(min_length=1, max_length=255)
+    skill_type: SkillType
+    category: str | None = Field(default=None, max_length=100)
+    content: TestContentSchema
 
 
 # 2. Schema for Creating a Test
 class TestCreate(TestBase):
     __test__ = False
 
+    slug: str | None = Field(default=None, max_length=255)
+    is_published: bool = True
+
+    @field_validator("slug")
+    @classmethod
+    def validate_slug(cls, value: str | None) -> str | None:
+        return _validate_slug_value(value)
+
 
 # 3. Schema for Updating a Test (PATCH)
 class TestUpdate(BaseModel):
     __test__ = False
 
-    title: str | None = None
+    slug: str | None = Field(default=None, max_length=255)
+    title: str | None = Field(default=None, min_length=1, max_length=255)
     skill_type: SkillType | None = None
-    category: str | None = None
-    content: dict[str, Any] | None = None
+    category: str | None = Field(default=None, max_length=100)
+    is_published: bool | None = None
+    content: TestContentSchema | None = None
+
+    @field_validator("slug")
+    @classmethod
+    def validate_slug(cls, value: str | None) -> str | None:
+        return _validate_slug_value(value)
 
 
 # 4. Schema for Returning Test Data
@@ -36,5 +126,8 @@ class TestResponse(TestBase):
     __test__ = False
 
     id: UUID
+    slug: str
+    is_published: bool
+    created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

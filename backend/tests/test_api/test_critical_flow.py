@@ -55,7 +55,7 @@ def test_critical_reading_mvp_flow(client: TestClient):
     detail_res = client.get(f"/api/tests/{test_id}")
     assert detail_res.status_code == 200
 
-    # 5. Submit answers & verify proportional band grading
+    # 5. Submit answers & verify drill grading (raw_score only, achieved_band is None)
     submit_res = client.post(
         "/api/submissions/",
         headers=headers,
@@ -64,6 +64,7 @@ def test_critical_reading_mvp_flow(client: TestClient):
     assert submit_res.status_code == 201
     submission = submit_res.json()
     assert submission["raw_score"] == 2.0
+    assert submission["achieved_band"] is None
 
     # 6. Verify submission appears in /api/submissions/me
     history_res = client.get("/api/submissions/me", headers=headers)

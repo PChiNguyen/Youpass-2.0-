@@ -31,7 +31,7 @@ class SubmissionService:
         achieved_band = GradingService.convert_raw_to_band(
             raw_score,
             test.skill_type,
-            total_questions=len(questions) or 40,
+            total_questions=len(questions),
         )
 
         submission_data = {

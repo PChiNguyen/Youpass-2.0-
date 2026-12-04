@@ -1,4 +1,4 @@
-# tests/test_submission_service.py
+# tests/test_services/test_submission_service.py
 import uuid
 
 import pytest
@@ -13,11 +13,10 @@ from services.submission_service import SubmissionService
 
 
 def test_create_submission_with_auto_grading(db_session: Session, mock_user: User):
-    """Tests submitting test answers, automatic raw score calculation, and band conversion."""
-    # Create a test with a correct answer for verification
+    """Tests submitting single-passage drill answers: raw score is graded, band stays None."""
     test_repo = TestRepo(db_session)
     test_obj = test_repo.create(
-        title="Graded Reading Test",
+        title="Graded Reading Drill",
         skill_type=SkillType.READING,
         content={"questions": [{"id": "q1", "correct_answer": "True"}]},
     )
@@ -28,7 +27,27 @@ def test_create_submission_with_auto_grading(db_session: Session, mock_user: Use
 
     assert submission.id is not None
     assert submission.raw_score == 1.0
-    assert submission.achieved_band is not None
+    assert submission.achieved_band is None
+
+
+def test_create_submission_full_test_calculates_band(db_session: Session, mock_user: User):
+    """Tests submitting a full 40-question Reading test produces an IELTS band score."""
+    questions = [{"id": f"q{i}", "correct_answer": "A"} for i in range(1, 41)]
+    user_answers = {f"q{i}": "A" for i in range(1, 41)}
+
+    test_repo = TestRepo(db_session)
+    test_obj = test_repo.create(
+        title="Full 40-Question Reading Test",
+        skill_type=SkillType.READING,
+        content={"questions": questions},
+    )
+
+    service = SubmissionService(db_session)
+    payload = SubmissionCreate(test_id=test_obj.id, user_answers=user_answers)
+    submission = service.create_submission(mock_user.id, payload)
+
+    assert submission.raw_score == 40.0
+    assert submission.achieved_band == 9.0
 
 
 def test_get_submission_not_found(db_session: Session):
