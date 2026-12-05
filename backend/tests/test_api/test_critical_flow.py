@@ -50,7 +50,7 @@ def test_critical_reading_mvp_flow(client: TestClient):
     # 4. Browse Reading catalog & open test detail (public endpoints)
     list_res = client.get("/api/tests/?skill_type=reading")
     assert list_res.status_code == 200
-    assert any(item["id"] == test_id for item in list_res.json())
+    assert any(item["id"] == test_id for item in list_res.json()["items"])
 
     detail_res = client.get(f"/api/tests/{test_id}")
     assert detail_res.status_code == 200

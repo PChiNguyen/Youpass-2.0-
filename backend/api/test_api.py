@@ -1,14 +1,19 @@
-# api/test.py
+# api/test_api.py
 import uuid
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from api.deps import get_current_user
 from db.models.test import SkillType
 from db.models.user import User
 from db.session import get_db
-from schemas.test_schemas import TestCreate, TestResponse, TestUpdate
+from schemas.test_schemas import (
+    PaginatedTestSummaryResponse,
+    TestCreate,
+    TestResponse,
+    TestUpdate,
+)
 from services.test_service import TestService
 
 router = APIRouter()
@@ -20,26 +25,34 @@ def create_test(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Tạo mới một bài kiểm tra IELTS."""
+    """Create a new IELTS test."""
     service = TestService(db)
     return service.create_test(test_in)
 
 
-@router.get("/", response_model=list[TestResponse])
+@router.get("/", response_model=PaginatedTestSummaryResponse)
 def get_all_tests(
     skill_type: SkillType | None = None,
-    skip: int = 0,
-    limit: int = 100,
+    category: str | None = None,
+    q: str | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    """Lấy danh sách tất cả các bài kiểm tra, có thể lọc theo kỹ năng (Reading, Listening...)."""
+    """List published test summaries with server-side filtering, search, and pagination."""
     service = TestService(db)
-    return service.get_all_tests(skill_type=skill_type, skip=skip, limit=limit)
+    return service.list_test_summaries(
+        skill_type=skill_type,
+        category=category,
+        search=q,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.get("/{test_id}", response_model=TestResponse)
 def get_test_by_id(test_id: uuid.UUID, db: Session = Depends(get_db)):
-    """Lấy chi tiết một bài kiểm tra dựa vào ID."""
+    """Retrieve full test detail by ID."""
     service = TestService(db)
     return service.get_test_by_id(test_id)
 
@@ -51,7 +64,7 @@ def update_test(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Cập nhật thông tin bài kiểm tra."""
+    """Update test metadata or content."""
     service = TestService(db)
     return service.update_test(test_id, test_in)
 
@@ -62,7 +75,7 @@ def delete_test(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Xóa một bài kiểm tra theo ID."""
+    """Delete a test by ID."""
     service = TestService(db)
     service.delete_test(test_id)
     return None

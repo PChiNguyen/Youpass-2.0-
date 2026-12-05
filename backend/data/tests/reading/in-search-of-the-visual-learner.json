@@ -1,0 +1,60 @@
+{
+  "slug": "in-search-of-the-visual-learner",
+  "title": "[Simulation Q4] In Search of the Visual Learner",
+  "skill_type": "reading",
+  "category": "Passage 3",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 658,
+      "duration_minutes": 20,
+      "cover_gradient": "from-purple-600 to-pink-700",
+      "question_types": [
+        "Multiple Choice (One Answer)",
+        "Yes - No - Not Given"
+      ]
+    },
+    "passage": {
+      "title": "In Search of the Visual Learner",
+      "paragraphs": [
+        "For decades, classrooms around the world have embraced the idea that every student possesses a primary 'learning style'—most famously categorized as visual, auditory, or kinesthetic. Teachers are frequently advised to diagnose these preferences and tailor lessons accordingly.",
+        "However, controlled psychological studies consistently fail to confirm that matching instruction to a student's preferred style improves exam results. Instead, the effectiveness of a teaching method depends far more on the subject matter itself: geography naturally benefits from maps, while pronunciation requires listening."
+      ]
+    },
+    "question_groups": [
+      {
+        "id": "g1",
+        "title": "Questions 1 - 2",
+        "type": "multiple_choice",
+        "instructions": "Choose the correct letter, A, B, or C.",
+        "question_ids": ["1", "2"]
+      }
+    ],
+    "questions": [
+      {
+        "id": "1",
+        "number": 1,
+        "type": "multiple_choice",
+        "prompt": "What do controlled psychological studies suggest about learning styles?",
+        "options": [
+          "A. Visual learners outperform auditory learners in most subjects.",
+          "B. Tailoring lessons to preferred styles does not measurably raise scores.",
+          "C. Teachers rarely attempt to diagnose student preferences."
+        ],
+        "correct_answer": "B"
+      },
+      {
+        "id": "2",
+        "number": 2,
+        "type": "multiple_choice",
+        "prompt": "According to the author, how should teaching methods be chosen?",
+        "options": [
+          "A. Based on the demands of the subject being taught.",
+          "B. Based on each individual student's survey results.",
+          "C. By avoiding maps and visual aids in classrooms."
+        ],
+        "correct_answer": "A"
+      }
+    ]
+  }
+}

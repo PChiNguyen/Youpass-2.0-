@@ -1,0 +1,48 @@
+{
+  "slug": "booking-a-hotel-room",
+  "title": "Booking a Hotel Room & Facilities",
+  "skill_type": "listening",
+  "category": "Section 1",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 5120,
+      "duration_minutes": 10,
+      "cover_gradient": "from-amber-500 to-orange-600",
+      "question_types": [
+        "Form Completion",
+        "Note Completion"
+      ]
+    },
+    "audio_url": "",
+    "transcript": [
+      "Receptionist: Good morning, Harbour View Hotel, how can I help you?",
+      "Caller: Hi, I'd like to book a double room for three nights starting Friday the 14th."
+    ],
+    "question_groups": [
+      {
+        "id": "g1",
+        "title": "Questions 1 - 2",
+        "type": "gap_filling",
+        "instructions": "Complete the booking notes below. Write ONE WORD AND/OR A NUMBER.",
+        "question_ids": ["1", "2"]
+      }
+    ],
+    "questions": [
+      {
+        "id": "1",
+        "number": 1,
+        "type": "gap_filling",
+        "prompt": "Room type requested: _____ room",
+        "correct_answer": "double"
+      },
+      {
+        "id": "2",
+        "number": 2,
+        "type": "gap_filling",
+        "prompt": "Length of stay: _____ nights",
+        "correct_answer": "3"
+      }
+    ]
+  }
+}

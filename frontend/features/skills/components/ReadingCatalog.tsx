@@ -1,7 +1,18 @@
 'use client';
 
-import { Search, BookOpen, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
-import { useSkillCatalog } from '@/features/skills/hooks/useSkillCatalog';
+import {
+  Search,
+  BookOpen,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import {
+  CATALOG_PAGE_SIZE,
+  useSkillCatalog,
+} from '@/features/skills/hooks/useSkillCatalog';
 import TestCard from '@/features/skills/components/TestCard';
 
 interface ReadingCatalogProps {
@@ -18,6 +29,10 @@ export default function ReadingCatalog({
   const {
     filteredTests,
     completedMap,
+    total,
+    page,
+    totalPages,
+    setPage,
     loading,
     error,
     statusTab,
@@ -28,6 +43,9 @@ export default function ReadingCatalog({
     setSearchQuery,
     reload,
   } = useSkillCatalog({ skillType: 'reading', fixedCategory });
+
+  const rangeStart = total === 0 ? 0 : (page - 1) * CATALOG_PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * CATALOG_PAGE_SIZE, total);
 
   return (
     <div className="space-y-6">
@@ -128,23 +146,53 @@ export default function ReadingCatalog({
             No reading tests found
           </h3>
           <p className="text-xs text-gray-500">
-            Try clearing your search filter or make sure you ran{' '}
-            <code className="bg-gray-100 px-1.5 py-0.5 rounded">
-              python seed_tests.py
-            </code>{' '}
-            in the backend.
+            {searchQuery.trim() || statusTab !== 'all'
+              ? 'Try clearing your search or status filter.'
+              : 'Import test JSON files by running `python seed_tests.py` in backend/.'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredTests.map((test) => (
-            <TestCard
-              key={test.id}
-              test={test}
-              completion={completedMap[test.id] ?? null}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredTests.map((test) => (
+              <TestCard
+                key={test.id}
+                test={test}
+                completion={completedMap[test.id] ?? null}
+              />
+            ))}
+          </div>
+
+          {statusTab === 'all' && totalPages > 1 && (
+            <div className="bg-white border border-gray-100 rounded-2xl px-5 py-3.5 flex items-center justify-between shadow-sm">
+              <span className="text-xs font-semibold text-gray-500">
+                Showing {rangeStart}–{rangeEnd} of {total} tests
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" /> Prev
+                </button>
+                <span className="text-xs font-extrabold text-gray-800 px-2">
+                  Page {page} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Next <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
