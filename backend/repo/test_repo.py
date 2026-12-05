@@ -1,10 +1,10 @@
 # repo/test_repo.py
 import uuid
 
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from core.exceptions import DatabaseValidationError, ResourceNotFoundError
+from core.exceptions import ConflictError, DatabaseValidationError, ResourceNotFoundError
 from db.models.test import SkillType, Test
 
 
@@ -22,6 +22,9 @@ class TestRepo:
             self.db.commit()
             self.db.refresh(test)
             return test
+        except IntegrityError as e:
+            self.db.rollback()
+            raise ConflictError(message="A test with this slug already exists.") from e
         except SQLAlchemyError as e:
             self.db.rollback()
             raise DatabaseValidationError(message=f"Failed to create test: {e!s}") from e
@@ -29,6 +32,10 @@ class TestRepo:
     def get_by_id(self, test_id: uuid.UUID) -> Test | None:
         """Retrieves a single test by ID."""
         return self.db.query(Test).filter(Test.id == test_id).first()
+
+    def get_by_slug(self, slug: str) -> Test | None:
+        """Retrieves a single test by its unique slug."""
+        return self.db.query(Test).filter(Test.slug == slug).first()
 
     def get_all(
         self, skill_type: SkillType | None = None, skip: int = 0, limit: int = 100
@@ -38,6 +45,33 @@ class TestRepo:
         if skill_type:
             query = query.filter(Test.skill_type == skill_type)
         return query.offset(skip).limit(limit).all()
+
+    def list_paginated(
+        self,
+        skill_type: SkillType | None = None,
+        category: str | None = None,
+        search: str | None = None,
+        is_published: bool | None = True,
+        skip: int = 0,
+        limit: int = 20,
+    ) -> tuple[list[Test], int]:
+        """Retrieves filtered, deterministically ordered tests plus total matching count."""
+        query = self.db.query(Test)
+
+        if skill_type is not None:
+            query = query.filter(Test.skill_type == skill_type)
+        if category:
+            query = query.filter(Test.category == category)
+        if is_published is not None:
+            query = query.filter(Test.is_published == is_published)
+        if search and search.strip():
+            query = query.filter(Test.title.ilike(f"%{search.strip()}%"))
+
+        total = query.count()
+        items = (
+            query.order_by(Test.created_at.desc(), Test.id.asc()).offset(skip).limit(limit).all()
+        )
+        return items, total
 
     def update(self, test_id: uuid.UUID, **kwargs) -> Test:
         """Updates test details."""
@@ -53,9 +87,34 @@ class TestRepo:
             self.db.commit()
             self.db.refresh(test)
             return test
+        except IntegrityError as e:
+            self.db.rollback()
+            raise ConflictError(message="A test with this slug already exists.") from e
         except SQLAlchemyError as e:
             self.db.rollback()
             raise DatabaseValidationError(message=f"Failed to update test: {e!s}") from e
+
+    def upsert_by_slug(self, slug: str, **kwargs) -> tuple[Test, bool]:
+        """Creates a new test or updates an existing one matching `slug`. Returns (test, created)."""
+        existing = self.get_by_slug(slug)
+        if not existing:
+            created_test = self.create(slug=slug, **kwargs)
+            return created_test, True
+
+        for key, value in kwargs.items():
+            if hasattr(existing, key) and value is not None:
+                setattr(existing, key, value)
+
+        try:
+            self.db.commit()
+            self.db.refresh(existing)
+            return existing, False
+        except IntegrityError as e:
+            self.db.rollback()
+            raise ConflictError(message="A test with this slug already exists.") from e
+        except SQLAlchemyError as e:
+            self.db.rollback()
+            raise DatabaseValidationError(message=f"Failed to upsert test '{slug}': {e!s}") from e
 
     def delete(self, test_id: uuid.UUID) -> bool:
         """Deletes a test record."""

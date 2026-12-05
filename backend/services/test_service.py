@@ -7,7 +7,13 @@ from sqlalchemy.orm import Session
 from core.exceptions import ResourceNotFoundError
 from db.models.test import SkillType, Test
 from repo.test_repo import TestRepo
-from schemas.test_schemas import TestCreate, TestUpdate
+from schemas.test_schemas import (
+    PaginatedTestSummaryResponse,
+    TestCreate,
+    TestMetaSchema,
+    TestSummaryResponse,
+    TestUpdate,
+)
 
 
 def _build_default_slug(title: str) -> str:
@@ -47,6 +53,54 @@ class TestService:
         Retrieves a paginated list of tests, optionally filtered by skill type (reading, listening, etc.).
         """
         return self.test_repo.get_all(skill_type=skill_type, skip=skip, limit=limit)
+
+    def list_test_summaries(
+        self,
+        skill_type: SkillType | None = None,
+        category: str | None = None,
+        search: str | None = None,
+        is_published: bool | None = True,
+        skip: int = 0,
+        limit: int = 20,
+    ) -> PaginatedTestSummaryResponse:
+        """Returns lightweight catalog summaries plus total count for pagination."""
+        tests, total = self.test_repo.list_paginated(
+            skill_type=skill_type,
+            category=category,
+            search=search,
+            is_published=is_published,
+            skip=skip,
+            limit=limit,
+        )
+
+        items: list[TestSummaryResponse] = []
+        for test in tests:
+            content = test.content if isinstance(test.content, dict) else {}
+            raw_meta = content.get("meta")
+            meta = TestMetaSchema.model_validate(raw_meta) if isinstance(raw_meta, dict) else None
+            questions = content.get("questions")
+            question_count = len(questions) if isinstance(questions, list) else 0
+
+            items.append(
+                TestSummaryResponse(
+                    id=test.id,
+                    slug=test.slug,
+                    title=test.title,
+                    skill_type=test.skill_type,
+                    category=test.category,
+                    is_published=test.is_published,
+                    created_at=test.created_at,
+                    meta=meta,
+                    question_count=question_count,
+                )
+            )
+
+        return PaginatedTestSummaryResponse(
+            items=items,
+            total=total,
+            skip=skip,
+            limit=limit,
+        )
 
     def update_test(self, test_id: uuid.UUID, test_info: TestUpdate) -> Test:
         """

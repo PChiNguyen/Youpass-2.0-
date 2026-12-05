@@ -50,10 +50,32 @@ export interface TestContent {
   questions?: TestQuestion[];
 }
 
-export interface TestItem {
+export interface TestSummaryItem {
   id: string;
+  slug: string;
   title: string;
   skill_type: SkillType;
   category: string | null;
+  is_published: boolean;
+  created_at: string;
+  meta?: TestMeta | null;
+  question_count: number;
+}
+
+export interface PaginatedTestSummaryResponse {
+  items: TestSummaryItem[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+export interface TestItem {
+  id: string;
+  slug?: string;
+  title: string;
+  skill_type: SkillType;
+  category: string | null;
+  is_published?: boolean;
+  created_at?: string;
   content: TestContent;
 }

@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Users } from 'lucide-react';
 import { TestCompletionSummary } from '@/features/skills/hooks/useSkillCatalog';
-import { TestItem } from '@/types/test';
+import { TestSummaryItem } from '@/types/test';
 
 interface TestCardProps {
-  test: TestItem;
+  test: TestSummaryItem;
   completion?: TestCompletionSummary | null;
 }
 
@@ -27,11 +27,11 @@ function getCategoryBadgeStyle(category: string | null): string {
 }
 
 export default function TestCard({ test, completion }: TestCardProps) {
-  const meta = test.content?.meta;
+  const meta = test.meta;
   const attemptsCount = meta?.attempts_count ?? 0;
   const coverGradient = meta?.cover_gradient ?? 'from-blue-600 to-indigo-700';
   const questionTypes = meta?.question_types ?? [];
-  const questionCount = test.content?.questions?.length ?? 0;
+  const questionCount = test.question_count;
   const categoryLabel = test.category || 'Practice Test';
 
   const practiceHref = `/practice/${test.skill_type}/${test.id}`;

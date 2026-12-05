@@ -121,7 +121,7 @@ class TestUpdate(BaseModel):
         return _validate_slug_value(value)
 
 
-# 4. Schema for Returning Test Data
+# 4. Schema for Returning Full Test Detail Data
 class TestResponse(TestBase):
     __test__ = False
 
@@ -131,3 +131,27 @@ class TestResponse(TestBase):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# 5. Lightweight Catalog Summary & Paginated Envelope
+class TestSummaryResponse(BaseModel):
+    __test__ = False
+
+    id: UUID
+    slug: str
+    title: str
+    skill_type: SkillType
+    category: str | None = None
+    is_published: bool
+    created_at: datetime
+    meta: TestMetaSchema | None = None
+    question_count: int = 0
+
+
+class PaginatedTestSummaryResponse(BaseModel):
+    __test__ = False
+
+    items: list[TestSummaryResponse]
+    total: int
+    skip: int
+    limit: int
