@@ -56,10 +56,20 @@ export default function SkillsLayout({
                       : 'text-gray-900 hover:bg-gray-50 hover:text-blue-600'
                   }`}
                 >
-                  All Passages
+                  All Reading Tests
                 </Link>
 
                 <div className="pl-4 space-y-1 border-l-2 border-blue-200 ml-3 my-1">
+                  <Link
+                    href="/skills/reading/full-test"
+                    className={`block px-3 py-1.5 rounded-xl transition-colors ${
+                      pathname === '/skills/reading/full-test'
+                        ? 'bg-blue-100 text-blue-800 font-bold'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'
+                    }`}
+                  >
+                    Full Tests
+                  </Link>
                   <Link
                     href="/skills/reading/passage1"
                     className={`block px-3 py-1.5 rounded-xl transition-colors ${

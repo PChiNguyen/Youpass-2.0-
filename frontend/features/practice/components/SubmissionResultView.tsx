@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Award,
@@ -9,7 +10,10 @@ import {
   RotateCcw,
   ArrowLeft,
 } from 'lucide-react';
-import { isAnswerCorrect } from '@/features/practice/hooks/useReadingPractice';
+import {
+  isAnswerCorrect,
+  normalizeTestPassages,
+} from '@/features/practice/hooks/useReadingPractice';
 import { formatDuration } from '@/lib/utils/format';
 import { SubmissionItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
@@ -29,7 +33,18 @@ export default function SubmissionResultView({
   isGuestResult,
   onRetake,
 }: SubmissionResultViewProps) {
+  const [selectedPassageId, setSelectedPassageId] = useState<string>('all');
+
   const questions = test.content?.questions ?? [];
+  const passages = useMemo(() => normalizeTestPassages(test), [test]);
+  const isMultiPassage = passages.length > 1;
+
+  const displayedQuestions =
+    !isMultiPassage || selectedPassageId === 'all'
+      ? questions
+      : (passages.find((p) => p.id === selectedPassageId)?.questions ??
+        questions);
+
   const totalQuestions = questions.length;
   const rawScore = submission.raw_score ?? 0;
   const showBandCard =
@@ -119,21 +134,70 @@ export default function SubmissionResultView({
             </div>
           </div>
 
-          {totalQuestions < 40 && (
+          {totalQuestions < 40 ? (
             <p className="text-xs text-gray-500">
               Single-passage drill (&lt; 40 questions): scored by raw score and accuracy. Full IELTS band conversion applies to complete 40-question tests.
             </p>
+          ) : (
+            isGuestResult && (
+              <p className="text-xs text-amber-700">
+                Sign in and submit your test to calculate and save your official IELTS Band score.
+              </p>
+            )
           )}
         </div>
 
         {/* Question-by-Question Answer Review */}
         <div className="bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-          <h2 className="text-lg font-black text-gray-900 border-b border-gray-100 pb-4">
-            Answer Key &amp; Review
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+            <h2 className="text-lg font-black text-gray-900">
+              Answer Key &amp; Review
+            </h2>
+
+            {isMultiPassage && (
+              <div className="flex items-center gap-1.5 bg-gray-50 p-1 rounded-2xl border border-gray-200/70 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPassageId('all')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    selectedPassageId === 'all'
+                      ? 'bg-white text-emerald-700 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-900'
+                  }`}
+                >
+                  All ({rawScore}/{totalQuestions})
+                </button>
+
+                {passages.map((p) => {
+                  const pCorrect = p.questions.filter((q) =>
+                    isAnswerCorrect(
+                      submission.user_answers[q.id],
+                      q.correct_answer,
+                      q.type
+                    )
+                  ).length;
+
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setSelectedPassageId(p.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                        selectedPassageId === p.id
+                          ? 'bg-white text-emerald-700 shadow-sm'
+                          : 'text-gray-500 hover:text-gray-900'
+                      }`}
+                    >
+                      {p.label} ({pCorrect}/{p.questions.length})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <div className="divide-y divide-gray-100">
-            {questions.map((q) => {
+            {displayedQuestions.map((q) => {
               const userAns = (submission.user_answers[q.id] ?? '').trim();
               const correctAns = (q.correct_answer ?? '').trim();
               const isCorrect = isAnswerCorrect(

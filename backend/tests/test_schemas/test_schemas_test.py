@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -64,3 +67,107 @@ def test_test_create_rejects_unknown_group_question_id():
                 "questions": [{"id": "1", "prompt": "Sample"}],
             },
         )
+
+
+def test_test_create_valid_multi_passage_structure():
+    test_item = TestCreate(
+        slug="multi-passage-sample",
+        title="Multi-Passage Sample",
+        skill_type=SkillType.READING,
+        category="Full Test",
+        content={
+            "passages": [
+                {"id": "p1", "label": "Passage 1", "title": "First", "paragraphs": ["P1 text"]},
+                {"id": "p2", "label": "Passage 2", "title": "Second", "paragraphs": ["P2 text"]},
+            ],
+            "question_groups": [
+                {
+                    "id": "g1",
+                    "passage_id": "p1",
+                    "title": "Questions 1",
+                    "type": "true_false_not_given",
+                    "question_ids": ["1"],
+                },
+                {
+                    "id": "g2",
+                    "passage_id": "p2",
+                    "title": "Questions 2",
+                    "type": "multiple_choice",
+                    "question_ids": ["2"],
+                },
+            ],
+            "questions": [
+                {"id": "1", "number": 1, "correct_answer": "TRUE"},
+                {"id": "2", "number": 2, "correct_answer": "A"},
+            ],
+        },
+    )
+    assert test_item.content.passages is not None
+    assert len(test_item.content.passages) == 2
+
+
+def test_test_create_rejects_both_passage_and_passages():
+    with pytest.raises(ValidationError, match="either 'passage' or 'passages'"):
+        TestCreate(
+            title="Ambiguous Passage Test",
+            skill_type=SkillType.READING,
+            content={
+                "passage": {"title": "Single", "paragraphs": ["Text"]},
+                "passages": [{"id": "p1", "title": "Multi", "paragraphs": ["Text"]}],
+                "questions": [],
+            },
+        )
+
+
+def test_test_create_rejects_missing_or_unknown_passage_id():
+    with pytest.raises(ValidationError, match="must define 'passage_id'"):
+        TestCreate(
+            title="Missing Passage Link",
+            skill_type=SkillType.READING,
+            content={
+                "passages": [{"id": "p1", "title": "Passage 1", "paragraphs": ["Text"]}],
+                "question_groups": [
+                    {
+                        "id": "g1",
+                        "title": "Questions 1",
+                        "type": "gap_filling",
+                        "question_ids": ["1"],
+                    }
+                ],
+                "questions": [{"id": "1", "prompt": "Q1"}],
+            },
+        )
+
+    with pytest.raises(ValidationError, match="unknown passage_id 'p99'"):
+        TestCreate(
+            title="Unknown Passage Link",
+            skill_type=SkillType.READING,
+            content={
+                "passages": [{"id": "p1", "title": "Passage 1", "paragraphs": ["Text"]}],
+                "question_groups": [
+                    {
+                        "id": "g1",
+                        "passage_id": "p99",
+                        "title": "Questions 1",
+                        "type": "gap_filling",
+                        "question_ids": ["1"],
+                    }
+                ],
+                "questions": [{"id": "1", "prompt": "Q1"}],
+            },
+        )
+
+
+def test_seed_data_files_validate_against_schema():
+    data_dir = Path(__file__).resolve().parents[2] / "data" / "tests"
+    json_files = sorted(data_dir.rglob("*.json"))
+    assert len(json_files) >= 5
+
+    for file_path in json_files:
+        payload = json.loads(file_path.read_text(encoding="utf-8"))
+        validated = TestCreate.model_validate(payload)
+        if validated.slug == "full-reading-simulation-01":
+            assert validated.category == "Full Test"
+            assert validated.content.passages is not None
+            assert len(validated.content.passages) == 3
+            assert len(validated.content.questions) == 40

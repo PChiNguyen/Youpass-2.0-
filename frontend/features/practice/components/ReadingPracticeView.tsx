@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import Link from 'next/link';
 import {
   Loader2,
@@ -30,13 +31,22 @@ function getPassageTextSizeClass(fontSize: string): string {
 }
 
 export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps) {
+const leftPaneRef = useRef<HTMLElement>(null);
+  const rightPaneRef = useRef<HTMLElement>(null);
+
   const {
     isAuthenticated,
     test,
+    passages,
+    activePassageIndex,
+    setActivePassageIndex,
     loading,
     error,
     answers,
     elapsedSeconds,
+    displaySeconds,
+    hasCountdown,
+    isTimeUp,
     fontSize,
     showNotes,
     notesText,
@@ -56,6 +66,12 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
     handleGuestCheck,
     handleRetake,
   } = useReadingPractice(testId);
+
+  const handleSelectPassage = (index: number) => {
+    setActivePassageIndex(index);
+    leftPaneRef.current?.scrollTo({ top: 0 });
+    rightPaneRef.current?.scrollTo({ top: 0 });
+  };
 
   if (loading) {
     return (
@@ -102,9 +118,9 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
     );
   }
 
-  const passage = test.content?.passage;
-  const questions: TestQuestion[] = test.content?.questions ?? [];
-  const rawGroups: QuestionGroup[] = test.content?.question_groups ?? [];
+const questions: TestQuestion[] = test.content?.questions ?? [];
+  const activePassage = passages[activePassageIndex] ?? passages[0];
+  const groups: QuestionGroup[] = activePassage?.questionGroups ?? [];
 
   const answeredCount = questions.filter(
     (q) => (answers[q.id] ?? '').trim().length > 0
@@ -115,31 +131,55 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
     questionMap.set(q.id, q);
   }
 
-  const groups: QuestionGroup[] =
-    rawGroups.length > 0
-      ? rawGroups
-      : [
-          {
-            id: 'default-group',
-            title: `Questions 1 - ${questions.length}`,
-            type: 'mixed',
-            instructions: 'Answer the questions below based on the reading passage.',
-            question_ids: questions.map((q) => q.id),
-          },
-        ];
-
   const passageTextSizeClass = getPassageTextSizeClass(fontSize);
 
   return (
     <div className="h-screen flex flex-col bg-gray-100 overflow-hidden">
       <PracticeHeader
         title={test.title}
-        elapsedSeconds={elapsedSeconds}
+        displaySeconds={displaySeconds}
+        isCountdown={hasCountdown}
+        isTimeUp={isTimeUp}
         fontSize={fontSize}
         onCycleFontSize={cycleFontSize}
         showNotes={showNotes}
         onToggleNotes={toggleNotes}
       />
+
+      {passages.length > 1 && (
+        <div className="bg-white border-b border-gray-200 px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto shrink-0">
+          {passages.map((p, idx) => {
+            const isActive = idx === activePassageIndex;
+            const pAnswered = p.questions.filter(
+              (q) => (answers[q.id] ?? '').trim().length > 0
+            ).length;
+
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleSelectPassage(idx)}
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                <span>{p.label}</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white text-gray-500'
+                  }`}
+                >
+                  {pAnswered}/{p.questions.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden relative">
         <aside className="hidden sm:flex w-20 bg-white border-r border-gray-200 flex-col items-center py-5 px-2 gap-4 shrink-0">
@@ -194,22 +234,30 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
         </aside>
 
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden relative">
-          <section className="bg-white h-full overflow-y-auto px-6 sm:px-10 py-8 border-b lg:border-b-0 lg:border-r border-gray-200">
+          <section
+            ref={leftPaneRef}
+            className="bg-white h-full overflow-y-auto px-6 sm:px-10 py-8 border-b lg:border-b-0 lg:border-r border-gray-200"
+          >
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="text-center space-y-2 pb-2">
-                {test.category && (
+                {(activePassage?.label || test.category) && (
                   <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
-                    {test.category}
+                    {passages.length > 1
+                      ? activePassage?.label
+                      : test.category || activePassage?.label}
                   </span>
                 )}
                 <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
-                  {passage?.title ?? test.title}
+                  {activePassage?.title ?? test.title}
                 </h1>
               </div>
 
               <div className={`space-y-4 text-gray-800 ${passageTextSizeClass}`}>
-                {passage?.paragraphs && passage.paragraphs.length > 0 ? (
-                  passage.paragraphs.map((para, idx) => <p key={idx}>{para}</p>)
+                {activePassage?.paragraphs &&
+                activePassage.paragraphs.length > 0 ? (
+                  activePassage.paragraphs.map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))
                 ) : (
                   <p className="text-gray-400 italic">
                     No reading passage text was provided for this test.
@@ -223,7 +271,10 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
             <GripVertical className="w-3.5 h-3.5" />
           </div>
 
-          <section className="bg-white h-full overflow-y-auto px-6 sm:px-10 py-8">
+          <section
+            ref={rightPaneRef}
+            className="bg-white h-full overflow-y-auto px-6 sm:px-10 py-8"
+          >
             <div className="max-w-2xl mx-auto space-y-10">
               {groups.map((group) => (
                 <div key={group.id} className="space-y-4">
@@ -283,7 +334,10 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
       </div>
 
       <PracticeFooter
-        questions={questions}
+        passages={passages}
+        activePassageIndex={activePassageIndex}
+        onSelectPassage={handleSelectPassage}
+        allQuestions={questions}
         answers={answers}
         onJumpToQuestion={jumpToQuestion}
         onFinishClick={openConfirmModal}
