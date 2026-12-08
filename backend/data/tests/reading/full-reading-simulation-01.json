@@ -1,0 +1,168 @@
+{
+  "slug": "full-reading-simulation-01",
+  "title": "[Simulation Full Test 1] Megacity Farms, Deep Oceans & Memory",
+  "skill_type": "reading",
+  "category": "Full Test",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 3840,
+      "duration_minutes": 60,
+      "cover_gradient": "from-emerald-600 to-teal-700",
+      "question_types": [
+        "True - False - Not Given",
+        "Gap Filling",
+        "Matching Headings",
+        "Matching Information",
+        "Summary Completion",
+        "Multiple Choice",
+        "Yes - No - Not Given",
+        "Sentence Completion"
+      ]
+    },
+    "passages": [
+      {
+        "id": "p1",
+        "label": "Passage 1",
+        "title": "Vertical Farming in Modern Megacities",
+        "paragraphs": [
+          "As global urban populations climb past four billion, conventional agriculture faces mounting pressure to deliver fresh produce across thousands of kilometres of refrigerated supply chains. Vertical farming—the practice of cultivating crops indoors in stacked layers—has emerged over the past two decades as a promising urban supplement. Rather than relying on sunlight and open soil, vertical farms operate inside converted warehouses, disused factories, or purpose-built towers where environmental variables can be tuned with precision.",
+          "In most commercial facilities, plants grow without soil using either hydroponics, in which roots are suspended in water enriched with minerals, or aeroponics, where roots hang in air and are misted periodically with nutrient droplets. Aeroponic systems consume up to ninety percent less water than open-field cultivation because unused mist is captured, filtered, and recirculated. Meanwhile, banks of light-emitting diodes (LEDs) supply narrow wavelengths of red and blue light tailored to photosynthesis, allowing growers to harvest leafy greens and herbs year-round regardless of winter frost or summer drought.",
+          "Despite these environmental gains, economic viability remains a major hurdle. While sunlight is free outdoors, artificial lighting and climate control demand vast amounts of electricity, often making operating costs significantly higher than those of rural greenhouses. Consequently, vertical farms currently focus on fast-growing, high-margin crops such as basil, lettuce, and microgreens, while staple grains like wheat and rice—which require far more energy per calorie produced—remain impractical indoors.",
+          "Advocates argue that locating farms close to consumers offsets part of their energy bill by reducing transport emissions and food spoilage. Still, agricultural economists point out that vertical farming will not replace traditional countryside harvests; instead, its realistic role is strengthening city resilience by ensuring steady supplies of perishable vegetables when extreme weather disrupts rural roads."
+        ]
+      },
+      {
+        "id": "p2",
+        "label": "Passage 2",
+        "title": "Mapping the Abyssal Ocean Floor",
+        "paragraphs": [
+          "A. Although oceans cover more than seventy percent of Earth's surface, high-resolution maps of the deep seabed remain surprisingly sparse. Until the early twentieth century, sailors measured ocean depth by lowering weighted hemp ropes over the side of a ship—a slow, labour-intensive technique that revealed only isolated points beneath major shipping lanes.",
+          "B. The arrival of ship-mounted sonar during the 1920s transformed marine cartography by bouncing acoustic pulses off the seafloor and timing their return. Decades later, multibeam echo sounders allowed research vessels to sweep wide strips of ocean floor simultaneously, uncovering vast underwater mountain chains, volcanic vents, and trenches deeper than Mount Everest is tall.",
+          "C. Yet even modern ships move far too slowly to chart every square kilometre of the abyssal plains, which lie three to six kilometres beneath the waves. In the 1990s, geophysicists began exploiting satellite radar altimetry to infer underwater topography from space. Because massive seabed ridges exert slightly stronger gravitational pull, they cause sea-surface heights directly above them to bulge by a few centimetres—subtle distortions that orbiting satellites can detect.",
+          "D. Satellite gravity maps provide a remarkable global overview, but their spatial resolution is limited to features spanning several kilometres. To inspect delicate habitats such as cold-water coral reefs or sunken shipwrecks, oceanographers now deploy fleets of autonomous underwater vehicles (AUVs). Operating independently along programmed routes near the seabed, these battery-powered torpedoes gather centimetre-scale sonar imagery without requiring constant supervision from a surface crew.",
+          "E. Completing a detailed map of the entire ocean floor by 2030 is the goal of the international Seabed 2030 initiative. Beyond satisfying scientific curiosity, accurate bathymetry improves tsunami wave-path forecasts, guides the placement of subsea telecommunications cables, and helps marine conservationists identify vulnerable ecosystems before deep-sea mining commences."
+        ]
+      },
+      {
+        "id": "p3",
+        "label": "Passage 3",
+        "title": "The Myth of Photographic Memory",
+        "paragraphs": [
+          "Popular films frequently depict detectives or prodigies who can glance at a crowded street or a dense page of numbers and recall every detail flawlessly years later. In everyday speech, this supposed gift is known as photographic memory. Yet cognitive psychologists who have spent decades testing extraordinary memorizers consistently report that true photographic memory—an ability to store and inspect mental images like a camera negative—has never been reliably verified in adults.",
+          "The closest documented phenomenon is eidetic imagery, observed primarily in a small percentage of young children. An eidetic child can stare at an unfamiliar illustration for thirty seconds and continue to 'see' a vivid afterimage on a blank screen for a few minutes afterward, even answering questions about tiny visual details. Crucially, however, eidetic images fade quickly, distort under interference, and almost always disappear before adolescence as children begin relying more heavily on verbal reasoning.",
+          "What, then, explains memory champions who memorize hundreds of random digits or shuffled decks of cards in minutes? Laboratory studies led by psychologist Anders Ericsson demonstrated that elite memorizers do not possess superior innate brain hardware. Instead, they apply deliberate mnemonic strategies—most notably the method of loci, in which abstract numbers or cards are converted into vivid mental objects and placed along a familiar imaginary route, such as rooms in one's childhood home.",
+          "Understanding the gap between mythical photographic recall and trained strategic memory carries practical lessons for students and teachers alike. Rather than feeling discouraged by the absence of an effortless 'camera brain', learners benefit most from active retrieval practice, spacing study sessions across days, and linking new concepts to existing knowledge structures. Memory, research confirms, is less like a passive recording device and more like a skill sharpened through structured effort."
+        ]
+      }
+    ],
+    "question_groups": [
+      {
+        "id": "g1",
+        "passage_id": "p1",
+        "title": "Questions 1 - 6",
+        "type": "true_false_not_given",
+        "instructions": "Do the following statements agree with the information given in Reading Passage 1?\nChoose TRUE if the statement agrees with the information.\nChoose FALSE if the statement contradicts the information.\nChoose NOT GIVEN if there is no information on this.",
+        "question_ids": ["1", "2", "3", "4", "5", "6"]
+      },
+      {
+        "id": "g2",
+        "passage_id": "p1",
+        "title": "Questions 7 - 13",
+        "type": "gap_filling",
+        "instructions": "Complete the notes below.\nChoose ONE WORD ONLY from Reading Passage 1 for each answer.",
+        "question_ids": ["7", "8", "9", "10", "11", "12", "13"]
+      },
+      {
+        "id": "g3",
+        "passage_id": "p2",
+        "title": "Questions 14 - 18",
+        "type": "matching_headings",
+        "instructions": "Reading Passage 2 has five paragraphs, A–E.\nChoose the correct heading for each paragraph from the list of headings below.",
+        "question_ids": ["14", "15", "16", "17", "18"]
+      },
+      {
+        "id": "g4",
+        "passage_id": "p2",
+        "title": "Questions 19 - 22",
+        "type": "matching_information",
+        "instructions": "Reading Passage 2 has five paragraphs, A–E.\nWhich paragraph contains the following information?\nNB You may use any letter more than once.",
+        "question_ids": ["19", "20", "21", "22"]
+      },
+      {
+        "id": "g5",
+        "passage_id": "p2",
+        "title": "Questions 23 - 26",
+        "type": "summary_completion",
+        "instructions": "Complete the summary below.\nChoose ONE WORD ONLY from Reading Passage 2 for each answer.",
+        "question_ids": ["23", "24", "25", "26"]
+      },
+      {
+        "id": "g6",
+        "passage_id": "p3",
+        "title": "Questions 27 - 31",
+        "type": "multiple_choice",
+        "instructions": "Choose the correct letter, A, B, C, or D.",
+        "question_ids": ["27", "28", "29", "30", "31"]
+      },
+      {
+        "id": "g7",
+        "passage_id": "p3",
+        "title": "Questions 32 - 36",
+        "type": "yes_no_not_given",
+        "instructions": "Do the following statements agree with the claims of the writer in Reading Passage 3?\nChoose YES if the statement agrees with the claims of the writer.\nChoose NO if the statement contradicts the claims of the writer.\nChoose NOT GIVEN if it is impossible to say what the writer thinks about this.",
+        "question_ids": ["32", "33", "34", "35", "36"]
+      },
+      {
+        "id": "g8",
+        "passage_id": "p3",
+        "title": "Questions 37 - 40",
+        "type": "sentence_completion",
+        "instructions": "Complete the sentences below.\nChoose ONE WORD ONLY from Reading Passage 3 for each answer.",
+        "question_ids": ["37", "38", "39", "40"]
+      }
+    ],
+    "questions": [
+      {"id": "1", "number": 1, "type": "true_false_not_given", "prompt": "Vertical farms always require newly constructed high-rise buildings.", "options": ["TRUE", "FALSE", "NOT GIVEN"], "correct_answer": "FALSE"},
+      {"id": "2", "number": 2, "type": "true_false_not_given", "prompt": "Aeroponic systems waste less water than traditional outdoor farms.", "options": ["TRUE", "FALSE", "NOT GIVEN"], "correct_answer": "TRUE"},
+      {"id": "3", "number": 3, "type": "true_false_not_given", "prompt": "LED lighting enables vertical farms to grow crops throughout every season.", "options": ["TRUE", "FALSE", "NOT GIVEN"], "correct_answer": "TRUE"},
+      {"id": "4", "number": 4, "type": "true_false_not_given", "prompt": "Most consumers are willing to pay higher prices for vertical-farmed basil.", "options": ["TRUE", "FALSE", "NOT GIVEN"], "correct_answer": "NOT GIVEN"},
+      {"id": "5", "number": 5, "type": "true_false_not_given", "prompt": "Wheat is currently grown profitably in commercial vertical farms.", "options": ["TRUE", "FALSE", "NOT GIVEN"], "correct_answer": "FALSE"},
+      {"id": "6", "number": 6, "type": "true_false_not_given", "prompt": "Economists expect vertical farms to completely replace rural agriculture.", "options": ["TRUE", "FALSE", "NOT GIVEN"], "correct_answer": "FALSE"},
+      {"id": "7", "number": 7, "type": "gap_filling", "prompt": "Vertical farms can be built inside empty factories or converted _____.", "correct_answer": "warehouses"},
+      {"id": "8", "number": 8, "type": "gap_filling", "prompt": "In hydroponic farming, plant roots sit in water enriched with _____.", "correct_answer": "minerals"},
+      {"id": "9", "number": 9, "type": "gap_filling", "prompt": "Aeroponics captures and recycles leftover nutrient _____.", "correct_answer": "mist"},
+      {"id": "10", "number": 10, "type": "gap_filling", "prompt": "Growers shine red and blue LED light to drive _____.", "correct_answer": "photosynthesis"},
+      {"id": "11", "number": 11, "type": "gap_filling", "prompt": "High bills for climate control and _____ raise indoor operating costs.", "correct_answer": "electricity"},
+      {"id": "12", "number": 12, "type": "gap_filling", "prompt": "Farms near cities cut transport pollution and reduce food _____.", "correct_answer": "spoilage"},
+      {"id": "13", "number": 13, "type": "gap_filling", "prompt": "Indoor farms help supply perishable _____ when storms block rural roads.", "correct_answer": "vegetables"},
+      {"id": "14", "number": 14, "type": "matching_headings", "prompt": "Paragraph A", "options": ["i. Detecting seafloor contours from orbit", "ii. Early manual methods of measuring depth", "iii. Practical applications of complete seabed charts", "iv. Autonomous robots for close-up inspection", "v. How acoustic waves uncovered hidden landscapes", "vi. Why deep-sea mining harms coral reefs", "vii. Overcoming ship speed limits with radar"], "correct_answer": "ii"},
+      {"id": "15", "number": 15, "type": "matching_headings", "prompt": "Paragraph B", "options": ["i. Detecting seafloor contours from orbit", "ii. Early manual methods of measuring depth", "iii. Practical applications of complete seabed charts", "iv. Autonomous robots for close-up inspection", "v. How acoustic waves uncovered hidden landscapes", "vi. Why deep-sea mining harms coral reefs", "vii. Overcoming ship speed limits with radar"], "correct_answer": "v"},
+      {"id": "16", "number": 16, "type": "matching_headings", "prompt": "Paragraph C", "options": ["i. Detecting seafloor contours from orbit", "ii. Early manual methods of measuring depth", "iii. Practical applications of complete seabed charts", "iv. Autonomous robots for close-up inspection", "v. How acoustic waves uncovered hidden landscapes", "vi. Why deep-sea mining harms coral reefs", "vii. Overcoming ship speed limits with radar"], "correct_answer": "i"},
+      {"id": "17", "number": 17, "type": "matching_headings", "prompt": "Paragraph D", "options": ["i. Detecting seafloor contours from orbit", "ii. Early manual methods of measuring depth", "iii. Practical applications of complete seabed charts", "iv. Autonomous robots for close-up inspection", "v. How acoustic waves uncovered hidden landscapes", "vi. Why deep-sea mining harms coral reefs", "vii. Overcoming ship speed limits with radar"], "correct_answer": "iv"},
+      {"id": "18", "number": 18, "type": "matching_headings", "prompt": "Paragraph E", "options": ["i. Detecting seafloor contours from orbit", "ii. Early manual methods of measuring depth", "iii. Practical applications of complete seabed charts", "iv. Autonomous robots for close-up inspection", "v. How acoustic waves uncovered hidden landscapes", "vi. Why deep-sea mining harms coral reefs", "vii. Overcoming ship speed limits with radar"], "correct_answer": "iii"},
+      {"id": "19", "number": 19, "type": "matching_information", "prompt": "A comparison between ocean trenches and Earth's highest peak", "options": ["A. Paragraph A", "B. Paragraph B", "C. Paragraph C", "D. Paragraph D", "E. Paragraph E"], "correct_answer": "B"},
+      {"id": "20", "number": 20, "type": "matching_information", "prompt": "A reason why satellites cannot observe small underwater objects", "options": ["A. Paragraph A", "B. Paragraph B", "C. Paragraph C", "D. Paragraph D", "E. Paragraph E"], "correct_answer": "D"},
+      {"id": "21", "number": 21, "type": "matching_information", "prompt": "How underwater mountains slightly alter the height of the sea surface", "options": ["A. Paragraph A", "B. Paragraph B", "C. Paragraph C", "D. Paragraph D", "E. Paragraph E"], "correct_answer": "C"},
+      {"id": "22", "number": 22, "type": "matching_information", "prompt": "An international deadline for finishing a full map of the ocean floor", "options": ["A. Paragraph A", "B. Paragraph B", "C. Paragraph C", "D. Paragraph D", "E. Paragraph E"], "correct_answer": "E"},
+      {"id": "23", "number": 23, "type": "summary_completion", "prompt": "In the past, sailors dropped weighted _____ ropes to check sea depth.", "correct_answer": "hemp"},
+      {"id": "24", "number": 24, "type": "summary_completion", "prompt": "Later, multibeam echo sounders enabled ships to scan wide _____ of seabed at once.", "correct_answer": "strips"},
+      {"id": "25", "number": 25, "type": "summary_completion", "prompt": "To study delicate reefs or sunken _____, researchers send battery-powered AUVs near the bottom.", "correct_answer": "shipwrecks"},
+      {"id": "26", "number": 26, "type": "summary_completion", "prompt": "Detailed seabed maps also improve predictions for _____ waves and cable routes.", "correct_answer": "tsunami"},
+      {"id": "27", "number": 27, "type": "multiple_choice", "prompt": "What do cognitive psychologists conclude about photographic memory in adults?", "options": ["A. It occurs mostly in trained detectives.", "B. It works just like a camera negative.", "C. It has never been convincingly proven to exist.", "D. It improves naturally as people age."], "correct_answer": "C"},
+      {"id": "28", "number": 28, "type": "multiple_choice", "prompt": "According to Paragraph 2, what happens to eidetic imagery as children grow older?", "options": ["A. It becomes stronger through verbal schooling.", "B. It almost always vanishes before the teenage years.", "C. It turns into long-term photographic recall.", "D. It helps them memorize shuffled cards effortlessly."], "correct_answer": "B"},
+      {"id": "29", "number": 29, "type": "multiple_choice", "prompt": "What did Anders Ericsson's research reveal about memory champions?", "options": ["A. They have unusually large visual cortexes.", "B. They rely on deliberate mental techniques rather than innate hardware.", "C. They retain childhood eidetic imagery into adulthood.", "D. They avoid using visual associations when memorizing digits."], "correct_answer": "B"},
+      {"id": "30", "number": 30, "type": "multiple_choice", "prompt": "How does the method of loci help a memorizer remember numbers?", "options": ["A. By repeating digits aloud until they feel automatic.", "B. By turning numbers into mental objects along a familiar path.", "C. By photographing lists before an experiment begins.", "D. By ignoring rooms and focusing strictly on sound."], "correct_answer": "B"},
+      {"id": "31", "number": 31, "type": "multiple_choice", "prompt": "What is the writer's main takeaway for students in the final paragraph?", "options": ["A. Active study habits are far more valuable than wishing for innate recall.", "B. Cramming before an exam builds stronger mental routes.", "C. Teachers should test children for eidetic memory early.", "D. Visual learners should avoid verbal reasoning."], "correct_answer": "A"},
+      {"id": "32", "number": 32, "type": "yes_no_not_given", "prompt": "Films often exaggerate what human memory can do.", "options": ["YES", "NO", "NOT GIVEN"], "correct_answer": "YES"},
+      {"id": "33", "number": 33, "type": "yes_no_not_given", "prompt": "Eidetic afterimages remain permanently clear without interference.", "options": ["YES", "NO", "NOT GIVEN"], "correct_answer": "NO"},
+      {"id": "34", "number": 34, "type": "yes_no_not_given", "prompt": "Anders Ericsson competed in international memory tournaments himself.", "options": ["YES", "NO", "NOT GIVEN"], "correct_answer": "NOT GIVEN"},
+      {"id": "35", "number": 35, "type": "yes_no_not_given", "prompt": "Learners should feel discouraged if they lack a camera-like brain.", "options": ["YES", "NO", "NOT GIVEN"], "correct_answer": "NO"},
+      {"id": "36", "number": 36, "type": "yes_no_not_given", "prompt": "Memory improves through structured effort like any other skill.", "options": ["YES", "NO", "NOT GIVEN"], "correct_answer": "YES"},
+      {"id": "37", "number": 37, "type": "sentence_completion", "prompt": "An eidetic child can stare at a new _____ for thirty seconds and recall details shortly afterward.", "correct_answer": "illustration"},
+      {"id": "38", "number": 38, "type": "sentence_completion", "prompt": "Most children stop using eidetic images as they shift toward _____ reasoning.", "correct_answer": "verbal"},
+      {"id": "39", "number": 39, "type": "sentence_completion", "prompt": "In the method of loci, items are mentally placed along a familiar imaginary _____.", "correct_answer": "route"},
+      {"id": "40", "number": 40, "type": "sentence_completion", "prompt": "Effective learners practice active _____ and space their study sessions over several days.", "correct_answer": "retrieval"}
+    ]
+  }
+}

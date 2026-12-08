@@ -21,6 +21,14 @@ interface ReadingCatalogProps {
   fixedCategory?: string;
 }
 
+const READING_CATEGORIES = [
+  'all',
+  'Full Test',
+  'Passage 1',
+  'Passage 2',
+  'Passage 3',
+] as const;
+
 export default function ReadingCatalog({
   title,
   subtitle,
@@ -62,7 +70,7 @@ export default function ReadingCatalog({
 
         {!fixedCategory && (
           <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-2xl border border-gray-200/65 overflow-x-auto w-full sm:w-auto">
-            {['all', 'Passage 1', 'Passage 2', 'Passage 3'].map((cat) => (
+            {READING_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -73,7 +81,7 @@ export default function ReadingCatalog({
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                {cat === 'all' ? 'All Passages' : cat}
+                {cat === 'all' ? 'All Tests' : cat}
               </button>
             ))}
           </div>

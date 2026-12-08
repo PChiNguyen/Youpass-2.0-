@@ -20,12 +20,15 @@ export interface TestMeta {
 }
 
 export interface TestPassage {
+  id?: string;
+  label?: string;
   title: string;
   paragraphs: string[];
 }
 
 export interface QuestionGroup {
   id: string;
+  passage_id?: string;
   title: string;
   type: string;
   instructions: string;
@@ -44,6 +47,7 @@ export interface TestQuestion {
 export interface TestContent {
   meta?: TestMeta;
   passage?: TestPassage;
+  passages?: TestPassage[];
   audio_url?: string;
   transcript?: string[];
   question_groups?: QuestionGroup[];

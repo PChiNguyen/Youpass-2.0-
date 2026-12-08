@@ -1,11 +1,103 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { ApiError } from '@/lib/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SubmissionItem } from '@/types/submission';
-import { TestItem } from '@/types/test';
+import { QuestionGroup, TestItem, TestQuestion } from '@/types/test';
 import { getTestById, submitTestAnswers } from '@/features/practice/api';
+
+export interface NormalizedPassage {
+  id: string;
+  label: string;
+  title: string;
+  paragraphs: string[];
+  questionGroups: QuestionGroup[];
+  questions: TestQuestion[];
+}
+
+interface ReadingDraft {
+  answers: Record<string, string>;
+  notesText: string;
+  elapsedSeconds: number;
+  activePassageIndex: number;
+}
+
+function getDraftStorageKey(testId: string): string {
+  return `youpass-reading-draft-${testId}`;
+}
+
+function clearDraft(testId: string | undefined): void {
+  if (!testId || typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(getDraftStorageKey(testId));
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+}
+
+export function normalizeTestPassages(test: TestItem | null): NormalizedPassage[] {
+  if (!test) return [];
+
+  const questions: TestQuestion[] = test.content?.questions ?? [];
+  const rawGroups: QuestionGroup[] = test.content?.question_groups ?? [];
+  const questionMap = new Map<string, TestQuestion>();
+  for (const q of questions) {
+    questionMap.set(q.id, q);
+  }
+
+  const effectiveGroups: QuestionGroup[] =
+    rawGroups.length > 0
+      ? rawGroups
+      : [
+          {
+            id: 'default-group',
+            title: `Questions 1 - ${questions.length}`,
+            type: 'mixed',
+            instructions: 'Answer the questions below based on the reading passage.',
+            question_ids: questions.map((q) => q.id),
+          },
+        ];
+
+  const multiPassages = test.content?.passages;
+  if (Array.isArray(multiPassages) && multiPassages.length > 0) {
+    return multiPassages.map((passage, index) => {
+      const passageId = passage.id ?? `p${index + 1}`;
+      const groupsForPassage = effectiveGroups.filter(
+        (group) => group.passage_id === passageId
+      );
+
+      const questionsForPassage: TestQuestion[] = [];
+      for (const group of groupsForPassage) {
+        for (const qId of group.question_ids) {
+          const q = questionMap.get(qId);
+          if (q) questionsForPassage.push(q);
+        }
+      }
+
+      return {
+        id: passageId,
+        label: passage.label ?? `Passage ${index + 1}`,
+        title: passage.title,
+        paragraphs: passage.paragraphs,
+        questionGroups: groupsForPassage,
+        questions: questionsForPassage,
+      };
+    });
+  }
+
+  const single = test.content?.passage;
+  return [
+    {
+      id: single?.id ?? 'p1',
+      label: single?.label ?? (test.category || 'Passage 1'),
+      title: single?.title ?? test.title,
+      paragraphs: single?.paragraphs ?? [],
+      questionGroups: effectiveGroups,
+      questions,
+    },
+  ];
+}
 
 export function normalizeAnswer(
   value: string | string[] | undefined | null,
@@ -58,9 +150,12 @@ export function useReadingPractice(testId: string | undefined) {
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [activePassageIndex, setActivePassageIndex] = useState(0);
   const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg'>('base');
   const [showNotes, setShowNotes] = useState(false);
   const [notesText, setNotesText] = useState('');
+
+  const pendingQuestionRef = useRef<string | null>(null);
 
   // Submission states
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -69,7 +164,23 @@ export function useReadingPractice(testId: string | undefined) {
   const [submissionResult, setSubmissionResult] = useState<SubmissionItem | null>(null);
   const [isGuestResult, setIsGuestResult] = useState(false);
 
-  // 1. Fetch test JSON from FastAPI by ID
+  const passages = useMemo(() => normalizeTestPassages(test), [test]);
+
+  const durationMinutes = test?.content?.meta?.duration_minutes;
+  const durationSeconds =
+    typeof durationMinutes === 'number' && durationMinutes > 0
+      ? durationMinutes * 60
+      : null;
+
+  const hasCountdown = durationSeconds !== null;
+  const remainingSeconds =
+    durationSeconds !== null
+      ? Math.max(0, durationSeconds - elapsedSeconds)
+      : elapsedSeconds;
+  const displaySeconds = hasCountdown ? remainingSeconds : elapsedSeconds;
+  const isTimeUp = hasCountdown && remainingSeconds === 0;
+
+  // 1. Fetch test JSON from FastAPI by ID and restore any saved local draft
   useEffect(() => {
     if (!testId) return;
     let isCancelled = false;
@@ -77,8 +188,44 @@ export function useReadingPractice(testId: string | undefined) {
     async function loadTest() {
       try {
         const data = await getTestById(testId!);
-        if (!isCancelled) {
-          setTest(data);
+        if (isCancelled) return;
+
+        setTest(data);
+        const normalized = normalizeTestPassages(data);
+
+        try {
+          const rawDraft = window.localStorage.getItem(
+            getDraftStorageKey(testId!)
+          );
+          if (rawDraft) {
+            const parsed = JSON.parse(rawDraft) as Partial<ReadingDraft>;
+            if (
+              parsed.answers &&
+              typeof parsed.answers === 'object' &&
+              !Array.isArray(parsed.answers)
+            ) {
+              setAnswers(parsed.answers);
+            }
+            if (typeof parsed.notesText === 'string') {
+              setNotesText(parsed.notesText);
+            }
+            if (
+              typeof parsed.elapsedSeconds === 'number' &&
+              Number.isFinite(parsed.elapsedSeconds) &&
+              parsed.elapsedSeconds >= 0
+            ) {
+              setElapsedSeconds(Math.floor(parsed.elapsedSeconds));
+            }
+            if (
+              typeof parsed.activePassageIndex === 'number' &&
+              parsed.activePassageIndex >= 0 &&
+              parsed.activePassageIndex < normalized.length
+            ) {
+              setActivePassageIndex(parsed.activePassageIndex);
+            }
+          }
+        } catch {
+          // Ignore malformed draft payloads
         }
       } catch (err: unknown) {
         if (!isCancelled) {
@@ -99,18 +246,69 @@ export function useReadingPractice(testId: string | undefined) {
     };
   }, [testId]);
 
-  // 2. Live elapsed timer (stops once submitted)
+  // 2. Live timer (counts elapsed seconds; caps at durationSeconds when countdown is active)
   useEffect(() => {
     if (loading || error || !test || submissionResult) return;
 
     const interval = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setElapsedSeconds((prev) => {
+        if (durationSeconds !== null && prev >= durationSeconds) {
+          return prev;
+        }
+        return prev + 1;
+      });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [loading, error, test, submissionResult]);
+  }, [loading, error, test, submissionResult, durationSeconds]);
 
-  // 3. Keyboard shortcut: press 'N' outside inputs to toggle Notes
+  // 3. Persist in-progress draft to localStorage while practicing
+  useEffect(() => {
+    if (!testId || loading || error || !test || submissionResult) return;
+
+    const draft: ReadingDraft = {
+      answers,
+      notesText,
+      elapsedSeconds,
+      activePassageIndex,
+    };
+
+    try {
+      window.localStorage.setItem(
+        getDraftStorageKey(testId),
+        JSON.stringify(draft)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    testId,
+    loading,
+    error,
+    test,
+    submissionResult,
+    answers,
+    notesText,
+    elapsedSeconds,
+    activePassageIndex,
+  ]);
+
+  // 4. Scroll to deferred question after cross-passage tab switch renders
+  useEffect(() => {
+    const targetQuestionId = pendingQuestionRef.current;
+    if (!targetQuestionId) return;
+    pendingQuestionRef.current = null;
+
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`question-${targetQuestionId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [activePassageIndex]);
+
+  // 5. Keyboard shortcut: press 'N' outside inputs to toggle Notes
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
@@ -132,10 +330,22 @@ export function useReadingPractice(testId: string | undefined) {
   };
 
   const jumpToQuestion = (questionId: string) => {
-    const el = document.getElementById(`question-${questionId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const targetPassageIndex = passages.findIndex((p) =>
+      p.questions.some((q) => q.id === questionId)
+    );
+
+    if (
+      targetPassageIndex !== -1 &&
+      targetPassageIndex !== activePassageIndex
+    ) {
+      pendingQuestionRef.current = questionId;
+      setActivePassageIndex(targetPassageIndex);
+      return;
     }
+
+    document
+      .getElementById(`question-${questionId}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const cycleFontSize = () => {
@@ -168,6 +378,7 @@ export function useReadingPractice(testId: string | undefined) {
         },
         token
       );
+      clearDraft(testId);
       setIsGuestResult(false);
       setSubmissionResult(result);
       setIsConfirmModalOpen(false);
@@ -199,6 +410,7 @@ export function useReadingPractice(testId: string | undefined) {
       }
     }
 
+    clearDraft(testId);
     setIsGuestResult(true);
     setSubmissionResult({
       id: 'guest-preview',
@@ -213,8 +425,11 @@ export function useReadingPractice(testId: string | undefined) {
   };
 
   const handleRetake = () => {
+    clearDraft(testId);
     setAnswers({});
+    setNotesText('');
     setElapsedSeconds(0);
+    setActivePassageIndex(0);
     setSubmissionResult(null);
     setIsGuestResult(false);
     setSubmitError(null);
@@ -224,10 +439,16 @@ export function useReadingPractice(testId: string | undefined) {
   return {
     isAuthenticated: Boolean(token),
     test,
+    passages,
+    activePassageIndex,
+    setActivePassageIndex,
     loading,
     error,
     answers,
     elapsedSeconds,
+    displaySeconds,
+    hasCountdown,
+    isTimeUp,
     fontSize,
     showNotes,
     notesText,

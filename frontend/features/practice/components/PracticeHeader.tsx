@@ -6,7 +6,9 @@ import { formatDuration } from '@/lib/utils/format';
 
 interface PracticeHeaderProps {
   title: string;
-  elapsedSeconds: number;
+  displaySeconds: number;
+  isCountdown?: boolean;
+  isTimeUp?: boolean;
   fontSize: 'sm' | 'base' | 'lg';
   onCycleFontSize: () => void;
   showNotes: boolean;
@@ -15,12 +17,22 @@ interface PracticeHeaderProps {
 
 export default function PracticeHeader({
   title,
-  elapsedSeconds,
+  displaySeconds,
+  isCountdown = false,
+  isTimeUp = false,
   fontSize,
   onCycleFontSize,
   showNotes,
   onToggleNotes,
 }: PracticeHeaderProps) {
+  const timerStyle = isTimeUp
+    ? 'bg-red-700 animate-pulse'
+    : isCountdown
+      ? displaySeconds <= 300
+        ? 'bg-red-600'
+        : 'bg-red-500'
+      : 'bg-emerald-600';
+
   return (
     <header className="h-14 bg-white border-b border-gray-200 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
       <div className="flex items-center gap-3 min-w-0">
@@ -36,9 +48,16 @@ export default function PracticeHeader({
         </span>
       </div>
 
-      <div className="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-1.5 rounded-full font-mono text-sm font-bold shadow-sm">
+      <div
+        className={`inline-flex items-center gap-2 text-white px-4 py-1.5 rounded-full font-mono text-sm font-bold shadow-sm transition-colors ${timerStyle}`}
+      >
         <Clock className="w-4 h-4" />
-        <span>{formatDuration(elapsedSeconds)}</span>
+        <span>{formatDuration(displaySeconds)}</span>
+        {isTimeUp && (
+          <span className="font-sans text-[11px] font-extrabold uppercase tracking-wide">
+            Time&apos;s Up
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
