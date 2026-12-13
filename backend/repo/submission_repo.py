@@ -2,7 +2,7 @@
 import uuid
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from core.exceptions import DatabaseValidationError, ResourceNotFoundError
 from db.models.submission import Submission
@@ -39,6 +39,20 @@ class SubmissionRepo:
         """Retrieves all submissions made by a specific user ordered by submission time."""
         return (
             self.db.query(Submission)
+            .filter(Submission.user_id == user_id)
+            .order_by(Submission.submitted_at.desc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
+    def get_by_user_id_with_test(
+        self, user_id: uuid.UUID, skip: int = 0, limit: int = 200
+    ) -> list[Submission]:
+        """Retrieves user submissions eagerly joined with their Test metadata."""
+        return (
+            self.db.query(Submission)
+            .options(joinedload(Submission.test))
             .filter(Submission.user_id == user_id)
             .order_by(Submission.submitted_at.desc())
             .offset(skip)

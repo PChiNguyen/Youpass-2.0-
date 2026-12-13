@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from db.models.test import SkillType
+
 
 # 1. Base Submission Schema
 class SubmissionBase(BaseModel):
@@ -32,3 +34,43 @@ class SubmissionResponse(SubmissionBase):
     submitted_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class SubmissionHistoryItem(BaseModel):
+    id: UUID
+    test_id: UUID
+    test_title: str
+    skill_type: SkillType
+    category: str | None = None
+    raw_score: float | None = None
+    total_questions: int = 0
+    achieved_band: float | None = None
+    submitted_at: datetime
+
+
+class ErrorTypeSummary(BaseModel):
+    skill_type: SkillType
+    question_type: str
+    error_count: int
+    total_attempted: int
+
+
+class QuestionErrorItem(BaseModel):
+    submission_id: UUID
+    test_id: UUID
+    test_title: str
+    skill_type: SkillType
+    category: str | None = None
+    question_id: str
+    question_number: int | None = None
+    question_type: str
+    prompt: str
+    user_answer: str
+    correct_answer: str
+    submitted_at: datetime
+
+
+class DashboardSubmissionsResponse(BaseModel):
+    history: list[SubmissionHistoryItem]
+    error_summary: list[ErrorTypeSummary]
+    errors: list[QuestionErrorItem]

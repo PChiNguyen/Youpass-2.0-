@@ -1,4 +1,3 @@
-
 export interface UserProfile {
   id: string;
   email: string;
@@ -18,4 +17,14 @@ export interface UserGoalsUpdate {
   target_listening: number;
   target_writing: number;
   target_speaking: number;
+}
+
+export interface UserProfileUpdate {
+  full_name?: string | null;
+  target_overall?: number | null;
+  target_reading?: number | null;
+  target_listening?: number | null;
+  target_writing?: number | null;
+  target_speaking?: number | null;
+  exam_date?: string | null;
 }
