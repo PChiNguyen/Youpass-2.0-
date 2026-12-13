@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 from api.deps import get_current_user
 from db.models.user import User
 from db.session import get_db
-from schemas.submission_schemas import SubmissionCreate, SubmissionResponse
+from schemas.submission_schemas import (
+    DashboardSubmissionsResponse,
+    SubmissionCreate,
+    SubmissionResponse,
+)
 from services.submission_service import SubmissionService
 
 router = APIRouter()
@@ -35,6 +39,16 @@ def get_my_submissions(
     """Lấy danh sách tất cả các bài nộp của người dùng đang đăng nhập."""
     service = SubmissionService(db)
     return service.get_user_submissions(user_id=current_user.id, skip=skip, limit=limit)
+
+
+@router.get("/me/dashboard", response_model=DashboardSubmissionsResponse)
+def get_my_dashboard_submissions(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Returns submission history with test metadata plus Reading & Listening error tracking."""
+    service = SubmissionService(db)
+    return service.get_dashboard_data(user_id=current_user.id)
 
 
 @router.get("/{submission_id}", response_model=SubmissionResponse)
