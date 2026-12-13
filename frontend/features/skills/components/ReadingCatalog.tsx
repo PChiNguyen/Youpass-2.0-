@@ -1,18 +1,12 @@
 'use client';
 
-import {
-  Search,
-  BookOpen,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { BookOpen, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import {
   CATALOG_PAGE_SIZE,
   useSkillCatalog,
 } from '@/features/skills/hooks/useSkillCatalog';
+import CatalogFilterBar from '@/features/skills/components/CatalogFilterBar';
+import CatalogPagination from '@/features/skills/components/CatalogPagination';
 import TestCard from '@/features/skills/components/TestCard';
 
 interface ReadingCatalogProps {
@@ -52,9 +46,6 @@ export default function ReadingCatalog({
     reload,
   } = useSkillCatalog({ skillType: 'reading', fixedCategory });
 
-  const rangeStart = total === 0 ? 0 : (page - 1) * CATALOG_PAGE_SIZE + 1;
-  const rangeEnd = Math.min(page * CATALOG_PAGE_SIZE, total);
-
   return (
     <div className="space-y-6">
       <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -88,41 +79,12 @@ export default function ReadingCatalog({
         )}
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 bg-gray-50 p-1.5 rounded-2xl border border-gray-200/60 w-full sm:w-auto">
-          {(
-            [
-              { key: 'all', label: 'All' },
-              { key: 'uncompleted', label: 'Uncompleted' },
-              { key: 'completed', label: 'Completed' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setStatusTab(tab.key)}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                statusTab === tab.key
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-3 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tests by title..."
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-2 text-sm font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
-          />
-        </div>
-      </div>
+      <CatalogFilterBar
+        statusTab={statusTab}
+        onStatusTabChange={setStatusTab}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+      />
 
       {loading ? (
         <div className="bg-white border border-gray-100 rounded-3xl p-14 flex flex-col items-center justify-center space-y-3">
@@ -171,34 +133,14 @@ export default function ReadingCatalog({
             ))}
           </div>
 
-          {statusTab === 'all' && totalPages > 1 && (
-            <div className="bg-white border border-gray-100 rounded-2xl px-5 py-3.5 flex items-center justify-between shadow-sm">
-              <span className="text-xs font-semibold text-gray-500">
-                Showing {rangeStart}–{rangeEnd} of {total} tests
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" /> Prev
-                </button>
-                <span className="text-xs font-extrabold text-gray-800 px-2">
-                  Page {page} / {totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  Next <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+          {statusTab === 'all' && (
+            <CatalogPagination
+              page={page}
+              totalPages={totalPages}
+              total={total}
+              pageSize={CATALOG_PAGE_SIZE}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

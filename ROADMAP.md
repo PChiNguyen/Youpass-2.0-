@@ -17,11 +17,11 @@ Focused on completing and hardening the core IELTS MVP loop before adding advanc
 ---
 
 ## Milestone 2: MVP Hardening & Band Accuracy
-- [ ] **TODO:** Add proportional scoring or test-length awareness in `backend/services/grading_service.py` for single-passage drills (`< 40` questions)
+- [x] Add test-length awareness in `backend/services/grading_service.py` (returns `None` band for `< 40`-question single-passage drills; official `4.5–9.0` scale for `>= 40` tests)
+- [x] Add optional `category`, search `q`, and pagination (`skip`, `limit`) to `GET /api/tests/` in `backend/api/test_api.py`
 - [ ] **TODO:** Hide `correct_answer` from `GET /api/tests/{test_id}` response and return per-question review data from `POST /api/submissions/` / `GET /api/submissions/{submission_id}`
-- [ ] **TODO:** Add optional `category` query filter to `GET /api/tests/` in `backend/api/test_api.py`
+- [ ] **TODO:** Fix Submission IDOR (`submission.user_id == current_user.id` in `submission_api.py`), decouple `core/exception_handlers.py` from synchronous `AIService` calls, and prune unused Redis decorators in `backend/core/`
 - [ ] **TODO:** Add shared UI primitives (`frontend/components/ui/LoadingCard.tsx`, `ErrorCard.tsx`) to remove repeated loading/error markup
-
 ---
 
 ## Milestone 3: Expand to Listening Skill
