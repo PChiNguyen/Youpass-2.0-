@@ -1,8 +1,9 @@
-import ReadingCatalog from '@/features/skills/components/ReadingCatalog';
+import SkillCatalog from '@/features/skills/components/SkillCatalog';
 
 export default function ReadingHubPage() {
   return (
-    <ReadingCatalog
+    <SkillCatalog
+      skillType="reading"
       title="IELTS Reading Practice Hub"
       subtitle="Select any passage below to launch the interactive exam interface"
     />

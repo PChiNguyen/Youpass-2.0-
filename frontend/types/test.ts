@@ -41,7 +41,6 @@ export interface TestQuestion {
   type: QuestionType | string;
   prompt: string;
   options?: string[];
-  correct_answer?: string;
 }
 
 export interface TestContent {

@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { X, Clock, StickyNote, Type } from 'lucide-react';
 import { formatDuration } from '@/lib/utils/format';
+import { SkillType } from '@/types/test';
 
 interface PracticeHeaderProps {
   title: string;
+  skillType?: SkillType;
   displaySeconds: number;
   isCountdown?: boolean;
   isTimeUp?: boolean;
@@ -17,6 +19,7 @@ interface PracticeHeaderProps {
 
 export default function PracticeHeader({
   title,
+  skillType = 'reading',
   displaySeconds,
   isCountdown = false,
   isTimeUp = false,
@@ -25,6 +28,7 @@ export default function PracticeHeader({
   showNotes,
   onToggleNotes,
 }: PracticeHeaderProps) {
+  const hubLabel = skillType.charAt(0).toUpperCase() + skillType.slice(1);
   const timerStyle = isTimeUp
     ? 'bg-red-700 animate-pulse'
     : isCountdown
@@ -37,8 +41,8 @@ export default function PracticeHeader({
     <header className="h-14 bg-white border-b border-gray-200 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
       <div className="flex items-center gap-3 min-w-0">
         <Link
-          href="/skills/reading"
-          title="Exit back to Reading Hub"
+          href={`/skills/${skillType}`}
+          title={`Exit back to ${hubLabel} Hub`}
           className="w-8 h-8 rounded-full border border-gray-200 hover:border-gray-400 hover:bg-gray-50 flex items-center justify-center text-gray-600 transition-colors shrink-0"
         >
           <X className="w-4 h-4" />

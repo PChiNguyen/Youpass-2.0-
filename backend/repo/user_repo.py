@@ -7,6 +7,19 @@ from sqlalchemy.orm import Session
 from core.exceptions import ConflictError, DatabaseValidationError, ResourceNotFoundError
 from db.models.user import User
 
+_NULLABLE_UPDATE_FIELDS = frozenset(
+    {
+        "full_name",
+        "avatar_url",
+        "target_overall",
+        "target_reading",
+        "target_listening",
+        "target_writing",
+        "target_speaking",
+        "exam_date",
+    }
+)
+
 
 class UserRepo:
     def __init__(self, db: Session):
@@ -36,13 +49,15 @@ class UserRepo:
         return self.db.query(User).filter(User.email == email).first()
 
     def update(self, user_id: uuid.UUID, **kwargs) -> User:
-        """Updates attributes of an existing user."""
+        """Updates attributes of an existing user (allowing explicit None on nullable fields)."""
         user = self.get_by_id(user_id)
         if not user:
             raise ResourceNotFoundError(message=f"User with ID '{user_id}' not found.")
 
         for key, value in kwargs.items():
-            if hasattr(user, key) and value is not None:
+            if not hasattr(user, key):
+                continue
+            if value is not None or key in _NULLABLE_UPDATE_FIELDS:
                 setattr(user, key, value)
 
         try:

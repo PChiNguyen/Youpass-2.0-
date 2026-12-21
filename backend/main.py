@@ -1,39 +1,37 @@
 import logging
-from datetime import UTC, datetime, timezone
+from datetime import UTC, datetime
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from api import auth, submission_api, test_api
+from core.config import settings
 from core.exception_handlers import register_exception_handlers
-from db.base import Base
-from db.models.submission import Submission
-from db.models.test import Test
-from db.models.user import User
-from db.session import engine
+from db.session import get_db
 
 # 1. LOGGING CONFIGURATION
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - [%(levelname)s] - %(message)s")
 logger = logging.getLogger("uvicorn.error")
-Base.metadata.create_all(bind=engine)
+
 # 2. FASTAPI APPLICATION INITIALIZATION
 app = FastAPI(
-    title="YouPass 2.0 API",
-    description="Minimal backend API for YouPass 2.0 IELTS preparation platform.",
+    title=settings.PROJECT_NAME,
+    description="Backend API for YouPass 2.0 IELTS preparation platform.",
     version="2.0.0",
 )
 
 # 3. CORS CONFIGURATION
-ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://172.16.0.2:3000",  # React / Next.js local dev
-    "http://localhost:5173",
-    "http://192.168.1.14:3000",  # Vite local dev
+allowed_origins = [
+    origin.strip().rstrip("/") for origin in settings.BACKEND_CORS_ORIGINS if origin.strip()
 ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -46,16 +44,34 @@ app.include_router(submission_api.router, prefix="/api/submissions", tags=["Subm
 
 # 4. BASIC HEALTH CHECK ENDPOINTS
 @app.get("/", tags=["Health Check"])
-def root():
+def root() -> dict[str, str]:
     """Root endpoint verifying API availability."""
     return {"message": "YouPass 2.0 API is live!"}
 
 
 @app.get("/health", tags=["System Health"])
-def health_check():
-    """Lightweight endpoint for health monitoring."""
-    return {
-        "status": "operational",
-        "version": "2.0.0",
-        "timestamp": datetime.now(UTC).isoformat(),
-    }
+def health_check(db: Session = Depends(get_db)) -> JSONResponse:
+    """Checks API availability and database connectivity."""
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        logger.exception("Health check database query failed")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "status": "unhealthy",
+                "database": "disconnected",
+                "version": "2.0.0",
+                "timestamp": datetime.now(UTC).isoformat(),
+            },
+        )
+
+    return JSONResponse(
+        status_code=status.HTTP_200_OK,
+        content={
+            "status": "operational",
+            "database": "connected",
+            "version": "2.0.0",
+            "timestamp": datetime.now(UTC).isoformat(),
+        },
+    )

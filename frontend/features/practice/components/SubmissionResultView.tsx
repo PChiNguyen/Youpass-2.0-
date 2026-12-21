@@ -6,14 +6,13 @@ import { Award, Clock, RotateCcw, ArrowLeft } from 'lucide-react';
 import AnswerReviewList from '@/features/practice/components/AnswerReviewList';
 import { normalizeTestPassages } from '@/features/practice/utils/reading';
 import { formatDuration } from '@/lib/utils/format';
-import { SubmissionItem } from '@/types/submission';
+import { SubmissionDetailItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
 
 interface SubmissionResultViewProps {
   test: TestItem;
-  submission: SubmissionItem;
+  submission: SubmissionDetailItem;
   elapsedSeconds: number;
-  isGuestResult: boolean;
   onRetake: () => void;
 }
 
@@ -21,7 +20,6 @@ export default function SubmissionResultView({
   test,
   submission,
   elapsedSeconds,
-  isGuestResult,
   onRetake,
 }: SubmissionResultViewProps) {
   const questions = test.content?.questions ?? [];
@@ -31,16 +29,18 @@ export default function SubmissionResultView({
   const rawScore = submission.raw_score ?? 0;
   const showBandCard =
     totalQuestions >= 40 && submission.achieved_band !== null;
+  const skillLabel =
+    test.skill_type.charAt(0).toUpperCase() + test.skill_type.slice(1);
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
-            href="/skills/reading"
+            href={`/skills/${test.skill_type}`}
             className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Reading Hub
+            <ArrowLeft className="w-4 h-4" /> Back to {skillLabel} Hub
           </Link>
 
           <button
@@ -55,16 +55,8 @@ export default function SubmissionResultView({
         <div className="bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
             <div className="space-y-1">
-              <span
-                className={`inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${
-                  isGuestResult
-                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                }`}
-              >
-                {isGuestResult
-                  ? 'Guest Preview (Not Saved)'
-                  : 'Saved to Account'}
+              <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Saved to Account
               </span>
               <h1 className="text-2xl font-black text-gray-900">
                 {test.title}
@@ -114,26 +106,19 @@ export default function SubmissionResultView({
             </div>
           </div>
 
-          {totalQuestions < 40 ? (
+          {totalQuestions < 40 && (
             <p className="text-xs text-gray-500">
               Single-passage drill (&lt; 40 questions): scored by raw score and
               accuracy. Full IELTS band conversion applies to complete
               40-question tests.
             </p>
-          ) : (
-            isGuestResult && (
-              <p className="text-xs text-amber-700">
-                Sign in and submit your test to calculate and save your official
-                IELTS Band score.
-              </p>
-            )
           )}
         </div>
 
         <AnswerReviewList
-          questions={questions}
+          reviewItems={submission.review_items}
           passages={passages}
-          userAnswers={submission.user_answers}
+          totalQuestions={totalQuestions}
           rawScore={rawScore}
         />
       </div>

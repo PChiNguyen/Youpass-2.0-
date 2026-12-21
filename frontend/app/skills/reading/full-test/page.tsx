@@ -1,8 +1,9 @@
-import ReadingCatalog from '@/features/skills/components/ReadingCatalog';
+import SkillCatalog from '@/features/skills/components/SkillCatalog';
 
 export default function FullReadingTestPage() {
   return (
-    <ReadingCatalog
+    <SkillCatalog
+      skillType="reading"
       title="Reading - Full Tests"
       subtitle="Complete 3-passage, 40-question IELTS Academic simulations with official band scoring"
       fixedCategory="Full Test"

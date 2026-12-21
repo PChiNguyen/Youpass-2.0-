@@ -7,9 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from db.models.test import SkillType
 from schemas.test_content_schemas import (
     QuestionGroupSchema,
+    TestContentPublicSchema,
     TestContentSchema,
     TestMetaSchema,
     TestPassageSchema,
+    TestQuestionPublicSchema,
     TestQuestionSchema,
 )
 
@@ -75,6 +77,23 @@ class TestResponse(TestBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TestPublicResponse(BaseModel):
+    """Public test detail schema that excludes correct_answer values."""
+
+    __test__ = False
+
+    id: UUID
+    slug: str
+    title: str
+    skill_type: SkillType
+    category: str | None = None
+    is_published: bool
+    created_at: datetime
+    content: TestContentPublicSchema
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class TestSummaryResponse(BaseModel):
     __test__ = False
 
@@ -102,10 +121,13 @@ __all__ = [
     "PaginatedTestSummaryResponse",
     "QuestionGroupSchema",
     "TestBase",
+    "TestContentPublicSchema",
     "TestContentSchema",
     "TestCreate",
     "TestMetaSchema",
     "TestPassageSchema",
+    "TestPublicResponse",
+    "TestQuestionPublicSchema",
     "TestQuestionSchema",
     "TestResponse",
     "TestSummaryResponse",

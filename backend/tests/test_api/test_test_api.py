@@ -4,9 +4,9 @@ from fastapi.testclient import TestClient
 from db.models.test import Test
 
 
-def test_create_test_success(client: TestClient, user_token: str):
-    """Tests creating a new IELTS test successfully with Bearer token authentication."""
-    headers = {"Authorization": f"Bearer {user_token}"}
+def test_create_test_success(client: TestClient, admin_token: str) -> None:
+    """Tests creating a new IELTS test successfully with admin Bearer token."""
+    headers = {"Authorization": f"Bearer {admin_token}"}
     response = client.post(
         "/api/tests/",
         json={
@@ -24,7 +24,48 @@ def test_create_test_success(client: TestClient, user_token: str):
     assert "id" in data
 
 
-def test_get_all_tests(client: TestClient, mock_test: Test):
+def test_student_cannot_create_update_or_delete_tests(
+    client: TestClient, user_token: str, mock_test: Test
+) -> None:
+    """Tests that student accounts receive 403 Forbidden on test write operations."""
+    student_headers = {"Authorization": f"Bearer {user_token}"}
+
+    create_res = client.post(
+        "/api/tests/",
+        json={
+            "title": "Unauthorized Student Test",
+            "skill_type": "reading",
+            "content": {"questions": []},
+        },
+        headers=student_headers,
+    )
+    assert create_res.status_code == 403
+
+    patch_res = client.patch(
+        f"/api/tests/{mock_test.id}",
+        json={"title": "Hijacked Title"},
+        headers=student_headers,
+    )
+    assert patch_res.status_code == 403
+
+    del_res = client.delete(f"/api/tests/{mock_test.id}", headers=student_headers)
+    assert del_res.status_code == 403
+
+
+def test_unauthenticated_cannot_mutate_tests(client: TestClient, mock_test: Test) -> None:
+    """Tests that unauthenticated requests receive 401 on test write routes."""
+    assert (
+        client.post(
+            "/api/tests/",
+            json={"title": "Anon", "skill_type": "reading", "content": {"questions": []}},
+        ).status_code
+        == 401
+    )
+    assert client.patch(f"/api/tests/{mock_test.id}", json={"title": "Anon"}).status_code == 401
+    assert client.delete(f"/api/tests/{mock_test.id}").status_code == 401
+
+
+def test_get_all_tests(client: TestClient, mock_test: Test) -> None:
     """Tests paginated summary response without leaking full test content."""
     response = client.get("/api/tests/")
     assert response.status_code == 200, f"Raw Error Response: {response.text}"
@@ -39,9 +80,9 @@ def test_get_all_tests(client: TestClient, mock_test: Test):
     assert "question_count" in first_item
 
 
-def test_get_all_tests_filter_search_and_pagination(client: TestClient, user_token: str):
+def test_get_all_tests_filter_search_and_pagination(client: TestClient, admin_token: str) -> None:
     """Tests filtering by category, searching by title, and paginating with skip/limit."""
-    headers = {"Authorization": f"Bearer {user_token}"}
+    headers = {"Authorization": f"Bearer {admin_token}"}
     for idx in range(3):
         res = client.post(
             "/api/tests/",
@@ -66,18 +107,78 @@ def test_get_all_tests_filter_search_and_pagination(client: TestClient, user_tok
     assert payload["items"][0]["question_count"] == 1
 
 
-def test_get_test_by_id(client: TestClient, mock_test: Test):
-    """Tests fetching a single test by ID without requiring auth."""
-    response = client.get(f"/api/tests/{mock_test.id}")
-    assert response.status_code == 200, f"Raw Error Response: {response.text}"
-    data = response.json()
-    assert data["id"] == str(mock_test.id)
-    assert data["title"] == mock_test.title
+def test_get_test_by_id_strips_correct_answer(client: TestClient, admin_token: str) -> None:
+    """Tests public GET /api/tests/{id} preserves prompts/options while stripping correct_answer."""
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    create_res = client.post(
+        "/api/tests/",
+        json={
+            "slug": "public-answer-strip-test",
+            "title": "Public Answer Strip Test",
+            "skill_type": "reading",
+            "category": "Passage 1",
+            "content": {
+                "questions": [
+                    {
+                        "id": "1",
+                        "number": 1,
+                        "type": "true_false_not_given",
+                        "prompt": "Secret answer should never appear publicly.",
+                        "options": ["TRUE", "FALSE", "NOT GIVEN"],
+                        "correct_answer": "FALSE",
+                    }
+                ]
+            },
+        },
+        headers=admin_headers,
+    )
+    assert create_res.status_code == 201
+    assert create_res.json()["content"]["questions"][0]["correct_answer"] == "FALSE"
+
+    test_id = create_res.json()["id"]
+    public_res = client.get(f"/api/tests/{test_id}")
+    assert public_res.status_code == 200
+    public_q = public_res.json()["content"]["questions"][0]
+    assert public_q["prompt"] == "Secret answer should never appear publicly."
+    assert public_q["options"] == ["TRUE", "FALSE", "NOT GIVEN"]
+    assert "correct_answer" not in public_q
 
 
-def test_update_test_success(client: TestClient, user_token: str, mock_test: Test):
-    """Tests updating an existing test with Bearer token authentication."""
-    headers = {"Authorization": f"Bearer {user_token}"}
+def test_unpublished_test_hidden_from_public_until_published_by_admin(
+    client: TestClient, admin_token: str
+) -> None:
+    """Tests that unpublished tests return 404 publicly and appear once admin publishes."""
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    create_res = client.post(
+        "/api/tests/",
+        json={
+            "slug": "hidden-draft-e2e",
+            "title": "Hidden Draft Test",
+            "skill_type": "reading",
+            "is_published": False,
+            "content": {"questions": [{"id": "1"}]},
+        },
+        headers=admin_headers,
+    )
+    assert create_res.status_code == 201
+    draft_id = create_res.json()["id"]
+
+    assert client.get(f"/api/tests/{draft_id}").status_code == 404
+    catalog = client.get("/api/tests/?q=Hidden%20Draft").json()
+    assert all(item["id"] != draft_id for item in catalog["items"])
+
+    publish_res = client.patch(
+        f"/api/tests/{draft_id}",
+        json={"is_published": True},
+        headers=admin_headers,
+    )
+    assert publish_res.status_code == 200
+    assert client.get(f"/api/tests/{draft_id}").status_code == 200
+
+
+def test_update_test_success(client: TestClient, admin_token: str, mock_test: Test) -> None:
+    """Tests updating an existing test with admin Bearer token."""
+    headers = {"Authorization": f"Bearer {admin_token}"}
     response = client.patch(
         f"/api/tests/{mock_test.id}", json={"title": "Updated Cambridge Title"}, headers=headers
     )
@@ -86,8 +187,8 @@ def test_update_test_success(client: TestClient, user_token: str, mock_test: Tes
     assert data["title"] == "Updated Cambridge Title"
 
 
-def test_delete_test_success(client: TestClient, user_token: str, mock_test: Test):
-    """Tests deleting an IELTS test with Bearer token authentication."""
-    headers = {"Authorization": f"Bearer {user_token}"}
+def test_delete_test_success(client: TestClient, admin_token: str, mock_test: Test) -> None:
+    """Tests deleting an IELTS test with admin Bearer token."""
+    headers = {"Authorization": f"Bearer {admin_token}"}
     response = client.delete(f"/api/tests/{mock_test.id}", headers=headers)
     assert response.status_code == 204, f"Raw Error Response: {response.text}"

@@ -1,6 +1,7 @@
 # services/test_service.py
 import re
 import uuid
+from typing import Literal
 
 from sqlalchemy.orm import Session
 
@@ -25,33 +26,29 @@ class TestService:
     __test__ = False
 
     def __init__(self, db_session: Session):
-        # Initialize the test repository with the database session
         self.test_repo = TestRepo(db_session)
 
     def create_test(self, test_info: TestCreate) -> Test:
-        """
-        Creates a new IELTS exam test record.
-        """
+        """Creates a new IELTS exam test record."""
         test_data = test_info.model_dump(exclude_unset=True)
         if not test_data.get("slug"):
             test_data["slug"] = _build_default_slug(test_info.title)
         return self.test_repo.create(**test_data)
 
-    def get_test_by_id(self, test_id: uuid.UUID) -> Test:
+    def get_test_by_id(self, test_id: uuid.UUID, *, published_only: bool = False) -> Test:
         """
-        Retrieves a single test by its ID or raises ResourceNotFoundError if missing.
+        Retrieves a single test by its ID or raises ResourceNotFoundError if missing
+        (or unpublished when published_only=True).
         """
         test = self.test_repo.get_by_id(test_id)
-        if not test:
+        if not test or (published_only and not test.is_published):
             raise ResourceNotFoundError(message=f"Test with ID '{test_id}' not found.")
         return test
 
     def get_all_tests(
         self, skill_type: SkillType | None = None, skip: int = 0, limit: int = 100
     ) -> list[Test]:
-        """
-        Retrieves a paginated list of tests, optionally filtered by skill type (reading, listening, etc.).
-        """
+        """Retrieves a paginated list of tests, optionally filtered by skill type."""
         return self.test_repo.get_all(skill_type=skill_type, skip=skip, limit=limit)
 
     def list_test_summaries(
@@ -60,6 +57,8 @@ class TestService:
         category: str | None = None,
         search: str | None = None,
         is_published: bool | None = True,
+        user_id: uuid.UUID | None = None,
+        completion_status: Literal["completed", "uncompleted"] | None = None,
         skip: int = 0,
         limit: int = 20,
     ) -> PaginatedTestSummaryResponse:
@@ -69,6 +68,8 @@ class TestService:
             category=category,
             search=search,
             is_published=is_published,
+            user_id=user_id,
+            completion_status=completion_status,
             skip=skip,
             limit=limit,
         )
@@ -103,19 +104,13 @@ class TestService:
         )
 
     def update_test(self, test_id: uuid.UUID, test_info: TestUpdate) -> Test:
-        """
-        Updates test details after verifying that the test exists.
-        """
-        # Ensure test exists first
+        """Updates test details after verifying that the test exists."""
         self.get_test_by_id(test_id)
 
         test_data = test_info.model_dump(exclude_unset=True)
         return self.test_repo.update(test_id, **test_data)
 
     def delete_test(self, test_id: uuid.UUID) -> bool:
-        """
-        Deletes a test record after verifying its existence.
-        """
-        # Ensure test exists first
+        """Deletes a test record after verifying its existence."""
         self.get_test_by_id(test_id)
         return self.test_repo.delete(test_id)

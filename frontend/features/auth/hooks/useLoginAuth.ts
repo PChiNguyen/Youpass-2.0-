@@ -1,9 +1,13 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
-import { loginWithEmail, loginWithGoogle } from '../api';
+import {
+  getSafeRedirectPath,
+  loginWithEmail,
+  loginWithGoogle,
+} from '@/features/auth/api';
 
 declare global {
   interface Window {
@@ -24,7 +28,6 @@ declare global {
 export function useLoginAuth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [gsiLoaded, setGsiLoaded] = useState(false);
@@ -32,6 +35,8 @@ export function useLoginAuth() {
   const googleBtnContainerRef = useRef<HTMLDivElement>(null);
   const setToken = useAuthStore((state) => state.setToken);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeRedirectPath(searchParams.get('next'));
 
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
@@ -48,7 +53,7 @@ export function useLoginAuth() {
       try {
         const data = await loginWithGoogle(response.credential);
         setToken(data.access_token);
-        router.push('/');
+        router.push(nextPath);
       } catch (err: unknown) {
         setError(
           err instanceof Error
@@ -59,7 +64,7 @@ export function useLoginAuth() {
         setLoading(false);
       }
     },
-    [router, setToken]
+    [nextPath, router, setToken]
   );
 
   useEffect(() => {
@@ -100,7 +105,7 @@ export function useLoginAuth() {
     try {
       const data = await loginWithEmail(email, password);
       setToken(data.access_token);
-      router.push('/');
+      router.push(nextPath);
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -117,8 +122,7 @@ export function useLoginAuth() {
     setEmail,
     password,
     setPassword,
-    rememberMe,
-    setRememberMe,
+    nextPath,
     loading,
     error,
     setError,

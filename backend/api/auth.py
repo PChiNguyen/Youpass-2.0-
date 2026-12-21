@@ -1,11 +1,14 @@
 # backend/api/auth.py
-
-import httpx
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 from sqlalchemy.orm import Session
 
 from api.deps import get_current_user
 from core import security
+from core.config import settings
+from core.rate_limiter import RateLimiter
 from db.models.user import User
 from db.session import get_db
 from schemas.auth_schemas import GoogleLoginRequest, LoginRequest
@@ -15,120 +18,99 @@ from services.user_service import UserService
 router = APIRouter()
 
 
-# 1. USER REGISTRATION ENDPOINT
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register_user(user_in: UserRegister, db: Session = Depends(get_db)):
-    """
-    Registers a new user account, handles password hashing,
-    and checks for email conflicts via UserService. Requires a password.
-    """
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(RateLimiter(requests_limit=10, window_seconds=60))],
+)
+def register_user(user_in: UserRegister, db: Session = Depends(get_db)) -> User:
+    """Registers a new student account with a hashed password."""
     service = UserService(db)
     return service.create_user(user_in)
 
 
-# 2. LOGIN WITH EMAIL & PASSWORD
-@router.post("/login")
-def login(form_data: LoginRequest, response: Response, db: Session = Depends(get_db)):
-    """
-    Authenticates user credentials against hashed passwords via UserService,
-    generates a JWT access token, and sets a secure HttpOnly cookie.
-    """
+@router.post(
+    "/login",
+    dependencies=[Depends(RateLimiter(requests_limit=10, window_seconds=60))],
+)
+def login(form_data: LoginRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    """Authenticates email/password credentials and returns a Bearer JWT access token."""
     service = UserService(db)
-
-    user = service.user_repo.get_by_email(form_data.email)
-    if (
-        not user
-        or not user.password
-        or not security.verify_password(form_data.password, user.password)
-    ):
+    user = service.authenticate_user(form_data.email, form_data.password)
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
         )
 
     access_token = security.create_access_token(subject=user.id)
-
-    response.set_cookie(
-        key="access_token",
-        value=f"Bearer {access_token}",
-        httponly=True,
-        samesite="lax",
-        secure=False,
-    )
-
     return {"message": "Login successful", "access_token": access_token}
 
 
-# 3. GOOGLE OAUTH LOGIN
-@router.post("/google-login")
-def google_login(payload: GoogleLoginRequest, response: Response, db: Session = Depends(get_db)):
-    """
-    Verifies Google ID token and delegates user upsert logic entirely to UserService.
-    """
+@router.post(
+    "/google-login",
+    dependencies=[Depends(RateLimiter(requests_limit=10, window_seconds=60))],
+)
+def google_login(payload: GoogleLoginRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    """Verifies a Google ID token against GOOGLE_CLIENT_ID and issues an access token."""
+    if not settings.GOOGLE_CLIENT_ID:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google authentication is not configured.",
+        )
+
     try:
-        google_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={payload.token}"
-        with httpx.Client() as client:
-            google_res = client.get(google_url)
-
-        if google_res.status_code != 200:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid Google token verification failed.",
-            )
-
-        google_data = google_res.json()
-        email = google_data.get("email")
-        full_name = google_data.get("name", "")
-        avatar_url = google_data.get("picture", "")
-
-        if not email:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Google account does not provide an email.",
-            )
-
-        service = UserService(db)
-        user = service.get_or_create_google_user(
-            email=email, full_name=full_name, avatar_url=avatar_url
+        id_info = id_token.verify_oauth2_token(
+            payload.token,
+            google_requests.Request(),
+            settings.GOOGLE_CLIENT_ID,
         )
-
-        access_token = security.create_access_token(subject=user.id)
-
-        response.set_cookie(
-            key="access_token",
-            value=f"Bearer {access_token}",
-            httponly=True,
-            samesite="lax",
-            secure=False,
-        )
-
-        return {"message": "Google login successful", "access_token": access_token}
-
-    except Exception as e:
+    except (ValueError, GoogleAuthError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Google authentication error: {str(e)}",
-        ) from e
+            detail="Invalid Google token.",
+        ) from exc
+
+    if id_info.get("email_verified") not in (True, "true"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google account email is not verified.",
+        )
+
+    email = id_info.get("email")
+    if not isinstance(email, str) or not email:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google account does not provide an email.",
+        )
+
+    raw_name = id_info.get("name")
+    raw_picture = id_info.get("picture")
+    full_name = raw_name if isinstance(raw_name, str) else None
+    avatar_url = raw_picture if isinstance(raw_picture, str) else None
+
+    service = UserService(db)
+    user = service.get_or_create_google_user(
+        email=email, full_name=full_name, avatar_url=avatar_url
+    )
+
+    access_token = security.create_access_token(subject=user.id)
+    return {"message": "Google login successful", "access_token": access_token}
 
 
-# 4. GET CURRENT USER PROFILE
 @router.get("/me", response_model=UserResponse)
-def read_users_me(current_user: User = Depends(get_current_user)):
+def read_users_me(current_user: User = Depends(get_current_user)) -> User:
     """Returns the profile of the currently authenticated user."""
     return current_user
 
 
-# 5. PARTIALLY UPDATE CURRENT USER PROFILE (GOALS, EXAM DATE, ETC.)
 @router.patch("/me", response_model=UserResponse)
 def update_users_me(
     user_in: UserUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-):
-    """
-    Allows the authenticated user to update their target scores,
-    exam date, full name, or avatar URL.
-    """
+) -> User:
+    """Updates target scores, exam date, or profile info for the authenticated user."""
     service = UserService(db)
-    updated_user = service.update_user(user_id=current_user.id, user_info=user_in)
-    return updated_user
+    return service.update_user(user_id=current_user.id, user_info=user_in)

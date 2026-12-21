@@ -10,6 +10,20 @@ export interface SubmissionItem {
   user_answers: Record<string, string>;
 }
 
+export interface SubmissionReviewItem {
+  question_id: string;
+  question_number: number | null;
+  question_type: string | null;
+  prompt: string;
+  user_answer: string;
+  correct_answer: string;
+  is_correct: boolean;
+}
+
+export interface SubmissionDetailItem extends SubmissionItem {
+  review_items: SubmissionReviewItem[];
+}
+
 export interface SubmissionCreatePayload {
   test_id: string;
   user_answers: Record<string, string>;

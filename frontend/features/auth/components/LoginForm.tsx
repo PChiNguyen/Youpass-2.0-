@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 interface LoginFormProps {
@@ -9,8 +8,6 @@ interface LoginFormProps {
   onEmailChange: (value: string) => void;
   password: string;
   onPasswordChange: (value: string) => void;
-  rememberMe: boolean;
-  onRememberMeChange: (checked: boolean) => void;
   loading: boolean;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }
@@ -20,8 +17,6 @@ export default function LoginForm({
   onEmailChange,
   password,
   onPasswordChange,
-  rememberMe,
-  onRememberMeChange,
   loading,
   onSubmit,
 }: LoginFormProps) {
@@ -44,17 +39,9 @@ export default function LoginForm({
       </div>
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
-            Password
-          </label>
-          <Link
-            href="#"
-            className="text-xs text-purple-400 hover:text-purple-300 transition-colors"
-          >
-            Forgot password?
-          </Link>
-        </div>
+        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
+          Password
+        </label>
 
         <div className="relative flex items-center">
           <input
@@ -81,22 +68,6 @@ export default function LoginForm({
             )}
           </button>
         </div>
-      </div>
-
-      <div className="flex items-center gap-2 pt-1">
-        <input
-          type="checkbox"
-          id="remember"
-          checked={rememberMe}
-          onChange={(e) => onRememberMeChange(e.target.checked)}
-          className="w-4 h-4 rounded bg-[#1b1928] border-gray-700 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
-        />
-        <label
-          htmlFor="remember"
-          className="text-xs font-medium text-gray-400 cursor-pointer select-none"
-        >
-          Keep me signed in on this device
-        </label>
       </div>
 
       <button

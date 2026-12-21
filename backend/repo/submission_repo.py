@@ -1,11 +1,14 @@
 # repo/submission_repo.py
 import uuid
+from collections.abc import Sequence
 
+from sqlalchemy import Row, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 
 from core.exceptions import DatabaseValidationError, ResourceNotFoundError
 from db.models.submission import Submission
+from db.models.test import SkillType, Test
 
 
 class SubmissionRepo:
@@ -46,19 +49,34 @@ class SubmissionRepo:
             .all()
         )
 
-    def get_by_user_id_with_test(
-        self, user_id: uuid.UUID, skip: int = 0, limit: int = 200
-    ) -> list[Submission]:
-        """Retrieves user submissions eagerly joined with their Test metadata."""
-        return (
-            self.db.query(Submission)
-            .options(joinedload(Submission.test))
-            .filter(Submission.user_id == user_id)
-            .order_by(Submission.submitted_at.desc())
-            .offset(skip)
-            .limit(limit)
-            .all()
+    def get_best_scores_by_user_id(
+        self, user_id: uuid.UUID
+    ) -> dict[uuid.UUID, tuple[float | None, float | None]]:
+        """Aggregates max achieved_band and max raw_score per test_id for a user."""
+        stmt = (
+            select(
+                Submission.test_id,
+                func.max(Submission.achieved_band),
+                func.max(Submission.raw_score),
+            )
+            .where(Submission.user_id == user_id)
+            .group_by(Submission.test_id)
         )
+        rows = self.db.execute(stmt).all()
+        return {row[0]: (row[1], row[2]) for row in rows}
+
+    def get_dashboard_rows(
+        self, user_id: uuid.UUID, limit: int = 200
+    ) -> Sequence[Row[tuple[Submission, str, SkillType, str | None]]]:
+        """Fetches submissions joined with lightweight Test metadata (omitting Test.content)."""
+        stmt = (
+            select(Submission, Test.title, Test.skill_type, Test.category)
+            .join(Test, Submission.test_id == Test.id)
+            .where(Submission.user_id == user_id)
+            .order_by(Submission.submitted_at.desc())
+            .limit(limit)
+        )
+        return self.db.execute(stmt).all()
 
     def get_by_test_id(
         self, test_id: uuid.UUID, skip: int = 0, limit: int = 100

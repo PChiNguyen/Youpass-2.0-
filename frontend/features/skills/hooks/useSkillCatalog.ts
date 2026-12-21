@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { ApiError } from '@/lib/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SkillType, TestSummaryItem } from '@/types/test';
-import { getMySubmissions, getTestsBySkill } from '@/features/skills/api';
+import { getMyBestScores, getTestsBySkill } from '@/features/skills/api';
 
 export interface TestCompletionSummary {
   bestBand: number | null;
@@ -22,6 +23,7 @@ export function useSkillCatalog({
   fixedCategory,
 }: UseSkillCatalogOptions) {
   const token = useAuthStore((state) => state.token);
+  const logout = useAuthStore((state) => state.logout);
 
   const [tests, setTests] = useState<TestSummaryItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -39,7 +41,6 @@ export function useSkillCatalog({
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
 
-  // Debounce search input so typing doesn't trigger a request on every keystroke
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(searchQuery.trim());
@@ -48,52 +49,40 @@ export function useSkillCatalog({
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch user's submission history once per session token
   useEffect(() => {
     if (!token) {
       return;
     }
 
     let cancelled = false;
-    getMySubmissions(token)
-      .then((submissions) => {
+    getMyBestScores(token)
+      .then((scores) => {
         if (cancelled) return;
         const summaryMap: Record<string, TestCompletionSummary> = {};
-        for (const sub of submissions) {
-          const prev = summaryMap[sub.test_id] ?? {
-            bestBand: null,
-            bestRawScore: null,
-          };
-          summaryMap[sub.test_id] = {
-            bestBand:
-              sub.achieved_band !== null
-                ? Math.max(
-                    prev.bestBand ?? sub.achieved_band,
-                    sub.achieved_band
-                  )
-                : prev.bestBand,
-            bestRawScore:
-              sub.raw_score !== null
-                ? Math.max(prev.bestRawScore ?? sub.raw_score, sub.raw_score)
-                : prev.bestRawScore,
+        for (const [testId, entry] of Object.entries(scores)) {
+          summaryMap[testId] = {
+            bestBand: entry.best_band,
+            bestRawScore: entry.best_raw_score,
           };
         }
         setCompletedMap(summaryMap);
       })
-      .catch(() => {
-        // Ignore expired tokens when displaying the public catalog
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 401) {
+          logout();
+          setCompletedMap({});
+        }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, logout]);
 
   const activeCategory = fixedCategory ?? categoryFilter;
-  const effectiveLimit = statusTab === 'all' ? CATALOG_PAGE_SIZE : 100;
-  const effectiveSkip = statusTab === 'all' ? (page - 1) * CATALOG_PAGE_SIZE : 0;
+  const skip = (page - 1) * CATALOG_PAGE_SIZE;
 
-  // Fetch paginated catalog summaries from FastAPI
   useEffect(() => {
     let cancelled = false;
 
@@ -106,8 +95,10 @@ export function useSkillCatalog({
           skillType,
           category: activeCategory,
           q: debouncedQuery,
-          skip: effectiveSkip,
-          limit: effectiveLimit,
+          completionStatus: statusTab === 'all' ? undefined : statusTab,
+          token,
+          skip,
+          limit: CATALOG_PAGE_SIZE,
         });
         if (!cancelled) {
           setTests(res.items);
@@ -132,14 +123,7 @@ export function useSkillCatalog({
     return () => {
       cancelled = true;
     };
-  }, [
-    skillType,
-    activeCategory,
-    debouncedQuery,
-    effectiveSkip,
-    effectiveLimit,
-    reloadTick,
-  ]);
+  }, [skillType, activeCategory, debouncedQuery, statusTab, token, skip, reloadTick]);
 
   const handleCategoryChange = (category: string) => {
     setCategoryFilter(category);
@@ -151,20 +135,11 @@ export function useSkillCatalog({
     setPage(1);
   };
 
-  const filteredTests = tests.filter((test) => {
-    const isCompleted = test.id in completedMap;
-    if (statusTab === 'completed' && !isCompleted) return false;
-    if (statusTab === 'uncompleted' && isCompleted) return false;
-    return true;
-  });
-
-  const totalPages =
-    statusTab === 'all'
-      ? Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE))
-      : 1;
+  const totalPages = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
 
   return {
-    filteredTests,
+    isAuthenticated: Boolean(token),
+    filteredTests: tests,
     completedMap: token ? completedMap : {},
     total,
     page,
