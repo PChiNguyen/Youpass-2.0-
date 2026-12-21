@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import Script from 'next/script';
 import { AlertCircle } from 'lucide-react';
-import { useLoginAuth } from '../hooks/useLoginAuth';
-import LoginBanner from './LoginBanner';
-import LoginForm from './LoginForm';
-import SocialLogins from './SocialLogins';
+import { useLoginAuth } from '@/features/auth/hooks/useLoginAuth';
+import LoginBanner from '@/features/auth/components/LoginBanner';
+import LoginForm from '@/features/auth/components/LoginForm';
+import SocialLogins from '@/features/auth/components/SocialLogins';
 
 export default function LoginView() {
   const {
@@ -14,8 +14,7 @@ export default function LoginView() {
     setEmail,
     password,
     setPassword,
-    rememberMe,
-    setRememberMe,
+    nextPath,
     loading,
     error,
     setError,
@@ -24,6 +23,11 @@ export default function LoginView() {
     googleClientId,
     handleLogin,
   } = useLoginAuth();
+
+  const registerHref =
+    nextPath !== '/'
+      ? `/register?next=${encodeURIComponent(nextPath)}`
+      : '/register';
 
   return (
     <>
@@ -46,7 +50,7 @@ export default function LoginView() {
                 <p className="text-sm text-gray-400">
                   Don&apos;t have an account?{' '}
                   <Link
-                    href="/register"
+                    href={registerHref}
                     className="text-purple-400 hover:text-purple-300 font-semibold underline underline-offset-4 transition-colors"
                   >
                     Create one now
@@ -66,8 +70,6 @@ export default function LoginView() {
                 onEmailChange={setEmail}
                 password={password}
                 onPasswordChange={setPassword}
-                rememberMe={rememberMe}
-                onRememberMeChange={setRememberMe}
                 loading={loading}
                 onSubmit={handleLogin}
               />

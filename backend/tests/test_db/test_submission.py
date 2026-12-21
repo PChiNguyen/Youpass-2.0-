@@ -7,19 +7,18 @@ from db.models.user import User
 logger = logging.getLogger(__name__)
 
 
-def test_submission_creation(mock_submission: Submission, mock_user: User, mock_test: Test):
+def test_submission_creation(mock_submission: Submission, mock_user: User, mock_test: Test) -> None:
     """
-    Verifies that a Submission correctly links the User and the Test,
-    and stores the JSON answers.
+    Verifies that a Submission links User and Test, stores JSON answers,
+    and declares expected query indexes matching Alembic migration c84f4b26664d.
     """
     assert mock_submission.id is not None
-
-    # Verify relationships
     assert mock_submission.user_id == mock_user.id
     assert mock_submission.test_id == mock_test.id
-
-    # Verify JSON answers and scores
     assert mock_submission.user_answers["q1"] == "Climate change"
     assert mock_submission.raw_score == 35.0
     assert mock_submission.achieved_band == 8.0
-    logging.info(f"Submission created at: {mock_submission.submitted_at}")
+
+    index_names = {idx.name for idx in Submission.__table__.indexes}
+    assert {"ix_submissions_test_id", "ix_submissions_user_id_submitted_at"}.issubset(index_names)
+    logging.info("Submission created at: %s", mock_submission.submitted_at)

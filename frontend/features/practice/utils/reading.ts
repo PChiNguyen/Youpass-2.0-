@@ -1,4 +1,3 @@
-import { SubmissionItem } from '@/types/submission';
 import { QuestionGroup, TestItem, TestQuestion } from '@/types/test';
 
 export interface NormalizedPassage {
@@ -150,69 +149,4 @@ export function normalizeTestPassages(
       questions,
     },
   ];
-}
-
-export function normalizeAnswer(
-  value: string | string[] | undefined | null,
-  questionType?: string
-): string {
-  if (value === undefined || value === null) return '';
-
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => item.trim().toLowerCase())
-      .filter(Boolean)
-      .sort()
-      .join(',');
-  }
-
-  const text = value.trim().toLowerCase();
-  if (!text) return '';
-
-  if (questionType === 'multiple_choice_many') {
-    return text
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .sort()
-      .join(',');
-  }
-
-  return text;
-}
-
-export function isAnswerCorrect(
-  userAnswer: string | undefined | null,
-  correctAnswer: string | string[] | undefined | null,
-  questionType?: string
-): boolean {
-  const normalizedUser = normalizeAnswer(userAnswer, questionType);
-  const normalizedCorrect = normalizeAnswer(correctAnswer, questionType);
-  return Boolean(
-    normalizedUser && normalizedCorrect && normalizedUser === normalizedCorrect
-  );
-}
-
-export function buildGuestSubmission(
-  test: TestItem,
-  answers: Record<string, string>
-): SubmissionItem {
-  const questions = test.content?.questions ?? [];
-  let correctCount = 0;
-
-  for (const q of questions) {
-    if (isAnswerCorrect(answers[q.id], q.correct_answer, q.type)) {
-      correctCount += 1;
-    }
-  }
-
-  return {
-    id: 'guest-preview',
-    test_id: test.id,
-    user_id: 'guest',
-    raw_score: correctCount,
-    achieved_band: null,
-    submitted_at: new Date().toISOString(),
-    user_answers: answers,
-  };
 }

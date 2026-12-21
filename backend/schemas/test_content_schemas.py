@@ -37,6 +37,33 @@ class TestQuestionSchema(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class TestQuestionPublicSchema(BaseModel):
+    """Student-safe question projection that strips correct_answer and extra grading keys."""
+
+    id: str = Field(min_length=1)
+    number: int | None = Field(default=None, ge=1)
+    type: str | None = None
+    prompt: str | None = None
+    text: str | None = None
+    options: list[str] | None = None
+
+    model_config = ConfigDict(extra="ignore")
+
+
+class TestContentPublicSchema(BaseModel):
+    """Student-safe test content projection without answer keys."""
+
+    meta: TestMetaSchema | None = None
+    passage: TestPassageSchema | None = None
+    passages: list[TestPassageSchema] | None = Field(default=None, min_length=1)
+    audio_url: str | None = None
+    transcript: list[str] | None = None
+    question_groups: list[QuestionGroupSchema] = Field(default_factory=list)
+    questions: list[TestQuestionPublicSchema] = Field(default_factory=list)
+
+    model_config = ConfigDict(extra="ignore")
+
+
 class TestContentSchema(BaseModel):
     meta: TestMetaSchema | None = None
     passage: TestPassageSchema | None = None

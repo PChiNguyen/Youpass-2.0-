@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { CheckCircle2, Loader2, LogIn } from 'lucide-react';
+import { CheckCircle2, Loader2, LogIn, UserPlus } from 'lucide-react';
 
 interface SubmitConfirmModalProps {
   isOpen: boolean;
+  nextPath: string;
   answeredCount: number;
   totalQuestions: number;
   isAuthenticated: boolean;
@@ -12,11 +13,11 @@ interface SubmitConfirmModalProps {
   submitError: string | null;
   onClose: () => void;
   onConfirmSubmit: () => void;
-  onGuestCheck: () => void;
 }
 
 export default function SubmitConfirmModal({
   isOpen,
+  nextPath,
   answeredCount,
   totalQuestions,
   isAuthenticated,
@@ -24,9 +25,10 @@ export default function SubmitConfirmModal({
   submitError,
   onClose,
   onConfirmSubmit,
-  onGuestCheck,
 }: SubmitConfirmModalProps) {
   if (!isOpen) return null;
+
+  const encodedNext = encodeURIComponent(nextPath);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -52,10 +54,11 @@ export default function SubmitConfirmModal({
 
         {!isAuthenticated && (
           <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs space-y-1">
-            <p className="font-bold">You are not signed in</p>
-            <p className="text-amber-800">
-              Sign in to save your score to the database, or check your answers
-              locally as a guest.
+            <p className="font-bold">Sign in to grade &amp; view answer key</p>
+            <p className="text-amber-800 leading-relaxed">
+              Sign in or create a free account to calculate your score, unlock
+              the answer key, and save progress. Your current answers stay
+              saved on this device while you sign in.
             </p>
           </div>
         )}
@@ -89,16 +92,15 @@ export default function SubmitConfirmModal({
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={onGuestCheck}
-                className="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold cursor-pointer"
-              >
-                Check Locally
-              </button>
               <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"
+                href={`/register?next=${encodedNext}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-900 text-xs font-bold transition-colors"
+              >
+                <UserPlus className="w-3.5 h-3.5" /> Create Account
+              </Link>
+              <Link
+                href={`/login?next=${encodedNext}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" /> Sign In
               </Link>

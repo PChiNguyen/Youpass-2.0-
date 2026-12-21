@@ -88,10 +88,11 @@ def client(db_session: Session):
 
 @pytest.fixture
 def mock_user(db_session: Session):
-    """Creates a default mock user with a real hashed password."""
+    """Creates a default mock student user with a real hashed password."""
     user = User(
         email="test_mvp@example.com",
-        password=get_password_hash("password123"),  # 🟢 Hashed password for login testing
+        password=get_password_hash("password123"),
+        role="student",
         target_overall=7.0,
     )
     db_session.add(user)
@@ -102,8 +103,28 @@ def mock_user(db_session: Session):
 
 @pytest.fixture
 def user_token(mock_user: User) -> str:
-    """Generates a valid JWT access token with a stringified UUID subject."""
-    return create_access_token(subject=str(mock_user.id))  # 🟢 Ensure subject is a string
+    """Generates a valid JWT access token for the mock student user."""
+    return create_access_token(subject=str(mock_user.id))
+
+
+@pytest.fixture
+def mock_admin(db_session: Session) -> User:
+    """Creates a default mock admin user."""
+    admin = User(
+        email="admin_mvp@example.com",
+        password=get_password_hash("adminpassword123"),
+        role="admin",
+    )
+    db_session.add(admin)
+    db_session.commit()
+    db_session.refresh(admin)
+    return admin
+
+
+@pytest.fixture
+def admin_token(mock_admin: User) -> str:
+    """Generates a valid JWT access token for the mock admin user."""
+    return create_access_token(subject=str(mock_admin.id))
 
 
 @pytest.fixture

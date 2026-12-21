@@ -46,10 +46,10 @@ export default function ReadingSplitWorkspace({
   const passageTextSizeClass = getPassageTextSizeClass(fontSize);
 
   return (
-    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden relative">
+    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 overflow-y-auto lg:overflow-hidden relative">
       <section
         ref={leftPaneRef}
-        className="bg-white h-full overflow-y-auto px-6 sm:px-10 py-8 border-b lg:border-b-0 lg:border-r border-gray-200"
+        className="bg-white lg:h-full lg:overflow-y-auto px-6 sm:px-10 py-8 border-b lg:border-b-0 lg:border-r border-gray-200"
       >
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2 pb-2">
@@ -86,7 +86,7 @@ export default function ReadingSplitWorkspace({
 
       <section
         ref={rightPaneRef}
-        className="bg-white h-full overflow-y-auto px-6 sm:px-10 py-8"
+        className="bg-white lg:h-full lg:overflow-y-auto px-6 sm:px-10 py-8"
       >
         <div className="max-w-2xl mx-auto space-y-10">
           {groups.map((group) => (

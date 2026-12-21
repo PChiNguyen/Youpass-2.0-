@@ -1,0 +1,9 @@
+# KNOWN_PITFALLS.md — Active Guardrails for YouPass 2.0
+
+Keep this file short. Delete an entry once a lint rule or regression test permanently enforces it.
+
+1. **Alembic vs. ORM Drift & Cached `backend/sql_app.db`:** Never call `Base.metadata.create_all` in `main.py`—Alembic (`alembic upgrade head`) is the sole schema manager. When editing models, sync Alembic revisions (e.g. `c84f4b26664d`) and delete stale local `backend/sql_app.db` before `pytest` if columns were added. Note that legacy revision `96b5746f28b5` uses Postgres `op.alter_column`, so run migrations against Postgres/Neon.
+2. **Pydantic `AnyHttpUrl` Trailing-Slash CORS Bug:** Keep `BACKEND_CORS_ORIGINS` typed as `list[str]` (stripped with `.rstrip("/")`), not `list[AnyHttpUrl]`. Pydantic appends `/` to URLs (`http://localhost:3000/`), which breaks browser `Origin` CORS matching.
+3. **Never Ship `correct_answer` to the Client (Option B):** `TestQuestionSchema` uses `extra="allow"`, so public `GET /api/tests/{id}` MUST serialize via `TestQuestionPublicSchema` (`extra="ignore"`, no `correct_answer`). Return flattened string `review_items` from `POST /api/submissions/` and `GET /api/submissions/{id}` so `AnswerReviewList` never crashes on `multiple_choice_many` `list[str]` keys.
+4. **Next.js 16 `cacheComponents: true` & Draft Saves:** Wrap any `'use client'` tree calling `useSearchParams()` or `usePathname()` (`LoginView`, `RegisterView`, `Navbar`) and any `async` dynamic `params` page in `<Suspense>`, or `next build` will fail. Never write `localStorage` inside a 1-second timer effect (`useReadingPractice` uses 10s + `beforeunload` checkpoints).
+5. **No Sync AI Calls in Request Handlers & No Direct Repo Access in Routers:** Keep `exception_handlers.py` pure (`{"detail": exc.message}`), keep `AIService` configured with explicit millisecond `HttpOptions(timeout=...)`, and keep `RateLimiter` bypassing `TESTING=1` + failing open on `redis.RedisError`.

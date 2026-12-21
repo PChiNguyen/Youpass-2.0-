@@ -1,35 +1,53 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import {
-  isAnswerCorrect,
-  NormalizedPassage,
-} from '@/features/practice/utils/reading';
-import { TestQuestion } from '@/types/test';
+import { NormalizedPassage } from '@/features/practice/utils/reading';
+import { SubmissionReviewItem } from '@/types/submission';
 
 interface AnswerReviewListProps {
-  questions: TestQuestion[];
+  reviewItems: SubmissionReviewItem[];
   passages: NormalizedPassage[];
-  userAnswers: Record<string, string>;
+  totalQuestions: number;
   rawScore: number;
 }
 
+function formatDisplayText(value: string | string[] | null | undefined): string {
+  if (value === null || value === undefined) return '';
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean).join(', ');
+  }
+  return String(value).trim();
+}
+
 export default function AnswerReviewList({
-  questions,
+  reviewItems,
   passages,
-  userAnswers,
+  totalQuestions,
   rawScore,
 }: AnswerReviewListProps) {
   const [selectedPassageId, setSelectedPassageId] = useState<string>('all');
 
+  const reviewByQuestionId = useMemo(() => {
+    const map = new Map<string, SubmissionReviewItem>();
+    for (const item of reviewItems) {
+      map.set(item.question_id, item);
+    }
+    return map;
+  }, [reviewItems]);
+
   const isMultiPassage = passages.length > 1;
-  const totalQuestions = questions.length;
-  const displayedQuestions =
-    !isMultiPassage || selectedPassageId === 'all'
-      ? questions
-      : (passages.find((p) => p.id === selectedPassageId)?.questions ??
-        questions);
+  const displayedItems = useMemo(() => {
+    if (!isMultiPassage || selectedPassageId === 'all') {
+      return reviewItems;
+    }
+    const targetPassage = passages.find((p) => p.id === selectedPassageId);
+    if (!targetPassage) return reviewItems;
+
+    return targetPassage.questions
+      .map((q) => reviewByQuestionId.get(q.id))
+      .filter((item): item is SubmissionReviewItem => Boolean(item));
+  }, [isMultiPassage, passages, reviewByQuestionId, reviewItems, selectedPassageId]);
 
   return (
     <div className="bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
@@ -53,8 +71,8 @@ export default function AnswerReviewList({
             </button>
 
             {passages.map((p) => {
-              const pCorrect = p.questions.filter((q) =>
-                isAnswerCorrect(userAnswers[q.id], q.correct_answer, q.type)
+              const pCorrect = p.questions.filter(
+                (q) => reviewByQuestionId.get(q.id)?.is_correct
               ).length;
 
               return (
@@ -77,42 +95,42 @@ export default function AnswerReviewList({
       </div>
 
       <div className="divide-y divide-gray-100">
-        {displayedQuestions.map((q) => {
-          const userAns = (userAnswers[q.id] ?? '').trim();
-          const correctAns = (q.correct_answer ?? '').trim();
-          const isCorrect = isAnswerCorrect(userAns, q.correct_answer, q.type);
+        {displayedItems.map((item, idx) => {
+          const userAns = formatDisplayText(item.user_answer);
+          const correctAns = formatDisplayText(item.correct_answer);
+          const questionLabel = item.question_number ?? idx + 1;
 
           return (
             <div
-              key={q.id}
+              key={item.question_id}
               className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-start gap-3 flex-1">
                 <span
                   className={`w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
-                    isCorrect
+                    item.is_correct
                       ? 'bg-emerald-600 text-white'
                       : 'bg-red-100 text-red-700'
                   }`}
                 >
-                  {q.number}
+                  {questionLabel}
                 </span>
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-gray-800">
-                    {q.prompt}
+                    {item.prompt}
                   </p>
                   <div className="flex flex-wrap items-center gap-3 text-xs">
                     <span className="text-gray-500">
                       Your answer:{' '}
                       <strong
                         className={
-                          isCorrect ? 'text-emerald-700' : 'text-red-600'
+                          item.is_correct ? 'text-emerald-700' : 'text-red-600'
                         }
                       >
                         {userAns || '(No answer)'}
                       </strong>
                     </span>
-                    {!isCorrect && correctAns && (
+                    {!item.is_correct && correctAns && (
                       <span className="text-gray-500">
                         Correct answer:{' '}
                         <strong className="text-emerald-700">
@@ -125,7 +143,7 @@ export default function AnswerReviewList({
               </div>
 
               <div className="shrink-0 pl-10 sm:pl-0">
-                {isCorrect ? (
+                {item.is_correct ? (
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Correct
                   </span>

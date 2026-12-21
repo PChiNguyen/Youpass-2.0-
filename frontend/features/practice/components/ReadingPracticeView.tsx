@@ -42,14 +42,12 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
     submitting,
     submitError,
     submissionResult,
-    isGuestResult,
     handleAnswerChange,
     jumpToQuestion,
     cycleFontSize,
     toggleNotes,
     openConfirmModal,
     handleConfirmSubmit,
-    handleGuestCheck,
     handleRetake,
   } = useReadingPractice(testId);
 
@@ -98,7 +96,6 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
         test={test}
         submission={submissionResult}
         elapsedSeconds={elapsedSeconds}
-        isGuestResult={isGuestResult}
         onRetake={handleRetake}
       />
     );
@@ -114,6 +111,7 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
     <div className="h-screen flex flex-col bg-gray-100 overflow-hidden">
       <PracticeHeader
         title={test.title}
+        skillType={test.skill_type}
         displaySeconds={displaySeconds}
         isCountdown={hasCountdown}
         isTimeUp={isTimeUp}
@@ -192,6 +190,7 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
 
       <SubmitConfirmModal
         isOpen={isConfirmModalOpen}
+        nextPath={`/practice/${test.skill_type}/${test.id}`}
         answeredCount={answeredCount}
         totalQuestions={questions.length}
         isAuthenticated={isAuthenticated}
@@ -199,7 +198,6 @@ export default function ReadingPracticeView({ testId }: ReadingPracticeViewProps
         submitError={submitError}
         onClose={() => setIsConfirmModalOpen(false)}
         onConfirmSubmit={handleConfirmSubmit}
-        onGuestCheck={handleGuestCheck}
       />
     </div>
   );

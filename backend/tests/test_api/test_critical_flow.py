@@ -1,32 +1,13 @@
 from fastapi.testclient import TestClient
 
 
-def test_critical_reading_mvp_flow(client: TestClient):
-    """End-to-end API flow: register -> login -> create/fetch test -> submit -> verify grade."""
-    # 1. Register student
-    reg_res = client.post(
-        "/api/auth/register",
-        json={
-            "email": "e2e_student@example.com",
-            "password": "strongpassword123",
-            "full_name": "E2E Student",
-        },
-    )
-    assert reg_res.status_code == 201
-
-    # 2. Login via JSON contract
-    login_res = client.post(
-        "/api/auth/login",
-        json={"email": "e2e_student@example.com", "password": "strongpassword123"},
-    )
-    assert login_res.status_code == 200
-    token = login_res.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
-
-    # 3. Seed a reading test via API
+def test_critical_reading_mvp_flow(client: TestClient, admin_token: str) -> None:
+    """End-to-end API flow: admin seeds test -> student registers, logs in, submits & reviews."""
+    # 1. Admin creates a published reading test
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
     create_test_res = client.post(
         "/api/tests/",
-        headers=headers,
+        headers=admin_headers,
         json={
             "title": "Bees on guard E2E",
             "skill_type": "reading",
@@ -47,48 +28,61 @@ def test_critical_reading_mvp_flow(client: TestClient):
     assert create_test_res.status_code == 201
     test_id = create_test_res.json()["id"]
 
-    # 4. Browse Reading catalog & open test detail (public endpoints)
+    # 2. Register student
+    reg_res = client.post(
+        "/api/auth/register",
+        json={
+            "email": "e2e_student@example.com",
+            "password": "strongpassword123",
+            "full_name": "E2E Student",
+        },
+    )
+    assert reg_res.status_code == 201
+
+    # 3. Login via JSON contract
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "e2e_student@example.com", "password": "strongpassword123"},
+    )
+    assert login_res.status_code == 200
+    token = login_res.json()["access_token"]
+    student_headers = {"Authorization": f"Bearer {token}"}
+
+    # 4. Browse Reading catalog & open test detail (public endpoints strip correct_answer)
     list_res = client.get("/api/tests/?skill_type=reading")
     assert list_res.status_code == 200
     assert any(item["id"] == test_id for item in list_res.json()["items"])
 
     detail_res = client.get(f"/api/tests/{test_id}")
     assert detail_res.status_code == 200
+    for q in detail_res.json()["content"]["questions"]:
+        assert "correct_answer" not in q
 
-    # 5. Submit answers & verify drill grading (raw_score only, achieved_band is None)
+    # 5. Submit answers & verify drill grading + review_items returned
     submit_res = client.post(
         "/api/submissions/",
-        headers=headers,
+        headers=student_headers,
         json={"test_id": test_id, "user_answers": {"1": "FALSE", "2": "  MAIZE "}},
     )
     assert submit_res.status_code == 201
     submission = submit_res.json()
     assert submission["raw_score"] == 2.0
     assert submission["achieved_band"] is None
+    assert len(submission["review_items"]) == 2
+    assert submission["review_items"][0]["correct_answer"] == "FALSE"
+    assert submission["review_items"][1]["is_correct"] is True
 
-    # 6. Verify submission appears in /api/submissions/me
-    history_res = client.get("/api/submissions/me", headers=headers)
+    # 6. Verify lean submission appears in /api/submissions/me
+    history_res = client.get("/api/submissions/me", headers=student_headers)
     assert history_res.status_code == 200
-    assert any(item["id"] == submission["id"] for item in history_res.json())
+    matching_history = [item for item in history_res.json() if item["id"] == submission["id"]]
+    assert len(matching_history) == 1
+    assert "review_items" not in matching_history[0]
 
 
-def test_full_reading_multi_passage_band_flow(client: TestClient):
+def test_full_reading_multi_passage_band_flow(client: TestClient, admin_token: str) -> None:
     """End-to-end flow for a 3-passage, 40-question Full Reading Test returning an IELTS band."""
-    client.post(
-        "/api/auth/register",
-        json={
-            "email": "fulltest_student@example.com",
-            "password": "strongpassword123",
-            "full_name": "Full Test Student",
-        },
-    )
-    login_res = client.post(
-        "/api/auth/login",
-        json={"email": "fulltest_student@example.com", "password": "strongpassword123"},
-    )
-    assert login_res.status_code == 200
-    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
-
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
     questions = [
         {"id": str(i), "number": i, "type": "multiple_choice", "correct_answer": "A"}
         for i in range(1, 41)
@@ -96,7 +90,7 @@ def test_full_reading_multi_passage_band_flow(client: TestClient):
 
     create_res = client.post(
         "/api/tests/",
-        headers=headers,
+        headers=admin_headers,
         json={
             "slug": "full-reading-e2e-test",
             "title": "Full Reading Simulation E2E",
@@ -139,6 +133,21 @@ def test_full_reading_multi_passage_band_flow(client: TestClient):
     assert create_res.status_code == 201, create_res.text
     test_id = create_res.json()["id"]
 
+    client.post(
+        "/api/auth/register",
+        json={
+            "email": "fulltest_student@example.com",
+            "password": "strongpassword123",
+            "full_name": "Full Test Student",
+        },
+    )
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "fulltest_student@example.com", "password": "strongpassword123"},
+    )
+    assert login_res.status_code == 200
+    student_headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
     # Verify catalog summary shows Full Test & question_count=40
     catalog_res = client.get("/api/tests/?skill_type=reading&category=Full%20Test")
     assert catalog_res.status_code == 200
@@ -146,19 +155,21 @@ def test_full_reading_multi_passage_band_flow(client: TestClient):
     assert len(matching) == 1
     assert matching[0]["question_count"] == 40
 
-    # Verify detail endpoint returns 3 passages
+    # Verify detail endpoint returns 3 passages without answer keys
     detail_res = client.get(f"/api/tests/{test_id}")
     assert detail_res.status_code == 200
     assert len(detail_res.json()["content"]["passages"]) == 3
+    assert "correct_answer" not in detail_res.json()["content"]["questions"][0]
 
-    # Submit 35/40 correct answers -> Band 8.0
+    # Submit 35/40 correct answers -> Band 8.0 with 40 review items
     user_answers = {str(i): "A" if i <= 35 else "B" for i in range(1, 41)}
     submit_res = client.post(
         "/api/submissions/",
-        headers=headers,
+        headers=student_headers,
         json={"test_id": test_id, "user_answers": user_answers},
     )
     assert submit_res.status_code == 201
     submission = submit_res.json()
     assert submission["raw_score"] == 35.0
     assert submission["achieved_band"] == 8.0
+    assert len(submission["review_items"]) == 40

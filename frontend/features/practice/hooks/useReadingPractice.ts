@@ -9,10 +9,13 @@ import {
   clearReadingDraft,
   loadReadingDraft,
   normalizeTestPassages,
+  ReadingDraft,
   saveReadingDraft,
 } from '@/features/practice/utils/reading';
 
 export type { NormalizedPassage } from '@/features/practice/utils/reading';
+
+const TIMER_DRAFT_SAVE_INTERVAL_MS = 10_000;
 
 export function useReadingPractice(testId: string | undefined) {
   const [test, setTest] = useState<TestItem | null>(null);
@@ -23,6 +26,12 @@ export function useReadingPractice(testId: string | undefined) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [activePassageIndex, setActivePassageIndex] = useState(0);
   const pendingQuestionRef = useRef<string | null>(null);
+  const latestDraftRef = useRef<ReadingDraft>({
+    answers: {},
+    notesText: '',
+    elapsedSeconds: 0,
+    activePassageIndex: 0,
+  });
 
   const tools = usePracticeTools();
   const { notesText, setNotesText, resetTools } = tools;
@@ -81,6 +90,15 @@ export function useReadingPractice(testId: string | undefined) {
   }, [testId, setNotesText]);
 
   useEffect(() => {
+    latestDraftRef.current = {
+      answers,
+      notesText,
+      elapsedSeconds,
+      activePassageIndex,
+    };
+  }, [answers, notesText, elapsedSeconds, activePassageIndex]);
+
+  useEffect(() => {
     if (loading || error || !test || submissionResult) return;
 
     const interval = setInterval(() => {
@@ -92,13 +110,14 @@ export function useReadingPractice(testId: string | undefined) {
     return () => clearInterval(interval);
   }, [loading, error, test, submissionResult, durationSeconds]);
 
+  // Save immediately when answers, notes, or active passage change
   useEffect(() => {
     if (!testId || loading || error || !test || submissionResult) return;
 
     saveReadingDraft(testId, {
       answers,
       notesText,
-      elapsedSeconds,
+      elapsedSeconds: latestDraftRef.current.elapsedSeconds,
       activePassageIndex,
     });
   }, [
@@ -109,9 +128,25 @@ export function useReadingPractice(testId: string | undefined) {
     submissionResult,
     answers,
     notesText,
-    elapsedSeconds,
     activePassageIndex,
   ]);
+
+  // Persist timer checkpoints every 10s and on page unload without thrashing every second
+  useEffect(() => {
+    if (!testId || loading || error || !test || submissionResult) return;
+
+    const persistLatest = () => {
+      saveReadingDraft(testId, latestDraftRef.current);
+    };
+
+    const checkpoint = setInterval(persistLatest, TIMER_DRAFT_SAVE_INTERVAL_MS);
+    window.addEventListener('beforeunload', persistLatest);
+
+    return () => {
+      clearInterval(checkpoint);
+      window.removeEventListener('beforeunload', persistLatest);
+    };
+  }, [testId, loading, error, test, submissionResult]);
 
   useEffect(() => {
     const targetQuestionId = pendingQuestionRef.current;

@@ -1,10 +1,13 @@
 # repo/test_repo.py
 import uuid
+from typing import Any, Literal
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from core.exceptions import ConflictError, DatabaseValidationError, ResourceNotFoundError
+from db.models.submission import Submission
 from db.models.test import SkillType, Test
 
 
@@ -33,6 +36,14 @@ class TestRepo:
         """Retrieves a single test by ID."""
         return self.db.query(Test).filter(Test.id == test_id).first()
 
+    def get_contents_by_ids(self, test_ids: set[uuid.UUID]) -> dict[uuid.UUID, dict[str, Any]]:
+        """Loads Test.content once per distinct test_id in a single query."""
+        if not test_ids:
+            return {}
+        stmt = select(Test.id, Test.content).where(Test.id.in_(test_ids))
+        rows = self.db.execute(stmt).all()
+        return {row[0]: row[1] for row in rows if isinstance(row[1], dict)}
+
     def get_by_slug(self, slug: str) -> Test | None:
         """Retrieves a single test by its unique slug."""
         return self.db.query(Test).filter(Test.slug == slug).first()
@@ -52,10 +63,15 @@ class TestRepo:
         category: str | None = None,
         search: str | None = None,
         is_published: bool | None = True,
+        user_id: uuid.UUID | None = None,
+        completion_status: Literal["completed", "uncompleted"] | None = None,
         skip: int = 0,
         limit: int = 20,
     ) -> tuple[list[Test], int]:
         """Retrieves filtered, deterministically ordered tests plus total matching count."""
+        if completion_status == "completed" and user_id is None:
+            return [], 0
+
         query = self.db.query(Test)
 
         if skill_type is not None:
@@ -66,6 +82,16 @@ class TestRepo:
             query = query.filter(Test.is_published == is_published)
         if search and search.strip():
             query = query.filter(Test.title.ilike(f"%{search.strip()}%"))
+
+        if completion_status is not None and user_id is not None:
+            completed_exists = (
+                select(Submission.id)
+                .where(Submission.test_id == Test.id, Submission.user_id == user_id)
+                .exists()
+            )
+            query = query.filter(
+                completed_exists if completion_status == "completed" else ~completed_exists
+            )
 
         total = query.count()
         items = (

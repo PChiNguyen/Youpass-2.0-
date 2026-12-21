@@ -5,7 +5,7 @@ class GradingService:
     case_insensitive_match = True
 
     @classmethod
-    def _normalize_answer(cls, value: Any, question_type: str | None = None) -> str:
+    def normalize_answer(cls, value: Any, question_type: str | None = None) -> str:
         """Normalizes single or multi-select answers for comparison."""
         if value is None:
             return ""
@@ -25,6 +25,33 @@ class GradingService:
         return text
 
     @classmethod
+    def _normalize_answer(cls, value: Any, question_type: str | None = None) -> str:
+        return cls.normalize_answer(value, question_type)
+
+    @classmethod
+    def format_answer(cls, value: Any) -> str:
+        """Formats string or list[str] answers for display in review and error logs."""
+        if value is None:
+            return ""
+        if isinstance(value, list):
+            return ", ".join(str(item).strip() for item in value if str(item).strip())
+        return str(value).strip()
+
+    @classmethod
+    def is_correct(
+        cls,
+        user_answer: Any,
+        correct_answer: Any,
+        question_type: str | None = None,
+    ) -> bool:
+        """Returns True when a normalized user answer matches a non-empty answer key."""
+        normalized_user = cls.normalize_answer(user_answer, question_type)
+        normalized_correct = cls.normalize_answer(correct_answer, question_type)
+        return bool(
+            normalized_user and normalized_correct and normalized_user == normalized_correct
+        )
+
+    @classmethod
     def calculate_raw_score(
         cls, questions: list[dict[str, Any]], user_answers: dict[str, Any]
     ) -> float:
@@ -36,13 +63,10 @@ class GradingService:
                 continue
 
             q_type = q.get("type")
-            correct_ans = cls._normalize_answer(q.get("correct_answer"), q_type)
             raw_user_val = (
                 user_answers[q_id] if q_id in user_answers else user_answers.get(str(q_id))
             )
-            user_ans = cls._normalize_answer(raw_user_val, q_type)
-
-            if user_ans and correct_ans and user_ans == correct_ans:
+            if cls.is_correct(raw_user_val, q.get("correct_answer"), q_type):
                 correct_count += 1
         return float(correct_count)
 

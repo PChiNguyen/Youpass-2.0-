@@ -3,13 +3,10 @@
 import { useState } from 'react';
 import { ApiError } from '@/lib/api/client';
 import { useAuthStore } from '@/store/useAuthStore';
-import { SubmissionItem } from '@/types/submission';
+import { SubmissionDetailItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
 import { submitTestAnswers } from '@/features/practice/api';
-import {
-  buildGuestSubmission,
-  clearReadingDraft,
-} from '@/features/practice/utils/reading';
+import { clearReadingDraft } from '@/features/practice/utils/reading';
 
 interface UseTestSubmissionOptions {
   test: TestItem | null;
@@ -29,8 +26,7 @@ export function useTestSubmission({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] =
-    useState<SubmissionItem | null>(null);
-  const [isGuestResult, setIsGuestResult] = useState(false);
+    useState<SubmissionDetailItem | null>(null);
 
   const openConfirmModal = () => {
     setSubmitError(null);
@@ -49,14 +45,13 @@ export function useTestSubmission({
         token
       );
       clearReadingDraft(testId);
-      setIsGuestResult(false);
       setSubmissionResult(result);
       setIsConfirmModalOpen(false);
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 401) {
         logout();
         setSubmitError(
-          'Your session has expired. Please sign in again to save your submission.'
+          'Your session has expired. Please sign in again to submit and grade your answers.'
         );
       } else {
         setSubmitError(
@@ -68,17 +63,8 @@ export function useTestSubmission({
     }
   };
 
-  const handleGuestCheck = () => {
-    if (!test) return;
-    clearReadingDraft(testId);
-    setIsGuestResult(true);
-    setSubmissionResult(buildGuestSubmission(test, answers));
-    setIsConfirmModalOpen(false);
-  };
-
   const resetSubmission = () => {
     setSubmissionResult(null);
-    setIsGuestResult(false);
     setSubmitError(null);
     setIsConfirmModalOpen(false);
   };
@@ -90,10 +76,8 @@ export function useTestSubmission({
     submitting,
     submitError,
     submissionResult,
-    isGuestResult,
     openConfirmModal,
     handleConfirmSubmit,
-    handleGuestCheck,
     resetSubmission,
   };
 }

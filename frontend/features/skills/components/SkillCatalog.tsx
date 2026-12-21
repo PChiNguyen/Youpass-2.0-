@@ -1,6 +1,16 @@
 'use client';
 
-import { BookOpen, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import {
+  AlertCircle,
+  BookOpen,
+  Headphones,
+  Loader2,
+  LogIn,
+  Mic,
+  PenTool,
+  RefreshCw,
+} from 'lucide-react';
 import {
   CATALOG_PAGE_SIZE,
   useSkillCatalog,
@@ -8,27 +18,70 @@ import {
 import CatalogFilterBar from '@/features/skills/components/CatalogFilterBar';
 import CatalogPagination from '@/features/skills/components/CatalogPagination';
 import TestCard from '@/features/skills/components/TestCard';
+import { SkillType } from '@/types/test';
 
-interface ReadingCatalogProps {
+interface SkillCatalogProps {
+  skillType: SkillType;
   title: string;
   subtitle: string;
+  categories?: readonly string[];
   fixedCategory?: string;
 }
 
-const READING_CATEGORIES = [
-  'all',
-  'Full Test',
-  'Passage 1',
-  'Passage 2',
-  'Passage 3',
-] as const;
+const DEFAULT_CATEGORIES: Record<SkillType, readonly string[]> = {
+  reading: ['all', 'Full Test', 'Passage 1', 'Passage 2', 'Passage 3'],
+  listening: [
+    'all',
+    'Full Test',
+    'Section 1',
+    'Section 2',
+    'Section 3',
+    'Section 4',
+  ],
+  writing: ['all', 'Task 1', 'Task 2'],
+  speaking: ['all', 'Part 1', 'Part 2', 'Part 3'],
+};
 
-export default function ReadingCatalog({
+function renderSkillIcon(skillType: SkillType) {
+  switch (skillType) {
+    case 'listening':
+      return (
+        <div className="bg-amber-50 text-amber-600 p-3 rounded-2xl">
+          <Headphones className="w-6 h-6" />
+        </div>
+      );
+    case 'writing':
+      return (
+        <div className="bg-rose-50 text-rose-600 p-3 rounded-2xl">
+          <PenTool className="w-6 h-6" />
+        </div>
+      );
+    case 'speaking':
+      return (
+        <div className="bg-purple-50 text-purple-600 p-3 rounded-2xl">
+          <Mic className="w-6 h-6" />
+        </div>
+      );
+    default:
+      return (
+        <div className="bg-blue-50 text-blue-600 p-3 rounded-2xl">
+          <BookOpen className="w-6 h-6" />
+        </div>
+      );
+  }
+}
+
+export default function SkillCatalog({
+  skillType,
   title,
   subtitle,
+  categories,
   fixedCategory,
-}: ReadingCatalogProps) {
+}: SkillCatalogProps) {
+  const effectiveCategories = categories ?? DEFAULT_CATEGORIES[skillType];
+
   const {
+    isAuthenticated,
     filteredTests,
     completedMap,
     total,
@@ -44,15 +97,15 @@ export default function ReadingCatalog({
     searchQuery,
     setSearchQuery,
     reload,
-  } = useSkillCatalog({ skillType: 'reading', fixedCategory });
+  } = useSkillCatalog({ skillType, fixedCategory });
+
+  const encodedNext = encodeURIComponent(`/skills/${skillType}`);
 
   return (
     <div className="space-y-6">
       <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="bg-blue-50 text-blue-600 p-3 rounded-2xl">
-            <BookOpen className="w-6 h-6" />
-          </div>
+          {renderSkillIcon(skillType)}
           <div>
             <h2 className="text-xl font-black text-gray-900">{title}</h2>
             <p className="text-xs text-gray-500">{subtitle}</p>
@@ -61,7 +114,7 @@ export default function ReadingCatalog({
 
         {!fixedCategory && (
           <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-2xl border border-gray-200/65 overflow-x-auto w-full sm:w-auto">
-            {READING_CATEGORIES.map((cat) => (
+            {effectiveCategories.map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -90,7 +143,7 @@ export default function ReadingCatalog({
         <div className="bg-white border border-gray-100 rounded-3xl p-14 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
           <p className="text-xs font-semibold text-gray-500">
-            Fetching reading tests from server...
+            Fetching {skillType} tests from server...
           </p>
         </div>
       ) : error ? (
@@ -111,15 +164,27 @@ export default function ReadingCatalog({
           </button>
         </div>
       ) : filteredTests.length === 0 ? (
-        <div className="bg-white border border-dashed border-gray-200 rounded-3xl p-12 text-center space-y-2">
+        <div className="bg-white border border-dashed border-gray-200 rounded-3xl p-12 text-center space-y-3">
           <h3 className="text-sm font-bold text-gray-900">
-            No reading tests found
+            {statusTab === 'completed' && !isAuthenticated
+              ? 'Sign in to view completed tests'
+              : `No ${skillType} tests found`}
           </h3>
           <p className="text-xs text-gray-500">
-            {searchQuery.trim() || statusTab !== 'all'
-              ? 'Try clearing your search or status filter.'
-              : 'Import test JSON files by running `python seed_tests.py` in backend/.'}
+            {statusTab === 'completed' && !isAuthenticated
+              ? 'Your completed tests and estimated IELTS band scores appear here once signed in.'
+              : searchQuery.trim() || statusTab !== 'all'
+                ? 'Try clearing your search or status filter.'
+                : 'Import test JSON files by running `python seed_tests.py` in backend/.'}
           </p>
+          {statusTab === 'completed' && !isAuthenticated && (
+            <Link
+              href={`/login?next=${encodedNext}`}
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors"
+            >
+              <LogIn className="w-3.5 h-3.5" /> Sign In
+            </Link>
+          )}
         </div>
       ) : (
         <>
@@ -133,15 +198,13 @@ export default function ReadingCatalog({
             ))}
           </div>
 
-          {statusTab === 'all' && (
-            <CatalogPagination
-              page={page}
-              totalPages={totalPages}
-              total={total}
-              pageSize={CATALOG_PAGE_SIZE}
-              onPageChange={setPage}
-            />
-          )}
+          <CatalogPagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            pageSize={CATALOG_PAGE_SIZE}
+            onPageChange={setPage}
+          />
         </>
       )}
     </div>
