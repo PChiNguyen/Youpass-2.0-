@@ -1,0 +1,64 @@
+{
+  "slug": "urban-trees-lecture",
+  "title": "[Simulation] Urban Trees & City Microclimates",
+  "skill_type": "listening",
+  "category": "Part 4",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 1295,
+      "duration_minutes": 10,
+      "cover_gradient": "from-slate-700 to-cyan-800",
+      "question_types": [
+        "Note Completion",
+        "Sentence Completion"
+      ]
+    },
+    "audio_url": "",
+    "transcript": [
+      "Lecturer: Street canopies lower summer pavement temperatures through shade and evaporation.",
+      "Lecturer: Dense hedges along busy avenues can also reduce traffic noise for nearby residents.",
+      "Lecturer: Engineers must leave deep soil trenches so tree roots do not crack footpaths.",
+      "Lecturer: Long-term monitoring confirms mature trees store measurable amounts of carbon."
+    ],
+    "question_groups": [
+      {
+        "id": "g1",
+        "title": "Questions 1 - 4",
+        "type": "gap_filling",
+        "instructions": "Complete the lecture notes below.\nWrite ONE WORD ONLY for each answer.",
+        "question_ids": ["1", "2", "3", "4"]
+      }
+    ],
+    "questions": [
+      {
+        "id": "1",
+        "number": 1,
+        "type": "gap_filling",
+        "prompt": "Tree canopies cool summer pavements using evaporation and _____.",
+        "correct_answer": "shade"
+      },
+      {
+        "id": "2",
+        "number": 2,
+        "type": "gap_filling",
+        "prompt": "Thick roadside hedges help lower traffic _____ for residents.",
+        "correct_answer": "noise"
+      },
+      {
+        "id": "3",
+        "number": 3,
+        "type": "gap_filling",
+        "prompt": "Deep soil trenches prevent _____ from damaging footpaths.",
+        "correct_answer": "roots"
+      },
+      {
+        "id": "4",
+        "number": 4,
+        "type": "gap_filling",
+        "prompt": "Mature urban trees absorb and store _____ over many decades.",
+        "correct_answer": "carbon"
+      }
+    ]
+  }
+}

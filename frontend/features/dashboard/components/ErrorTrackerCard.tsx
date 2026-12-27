@@ -1,5 +1,5 @@
 'use client';
-
+import { getPracticeHref, getSkillConfig } from '@/lib/skills/config';
 import { useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -8,6 +8,7 @@ import {
   formatSubmittedDate,
 } from '@/features/dashboard/utils/dashboard';
 import { ErrorTypeSummary, QuestionErrorItem } from '@/types/submission';
+
 
 interface ErrorTrackerCardProps {
   errorSummary: ErrorTypeSummary[];
@@ -160,7 +161,7 @@ export default function ErrorTrackerCard({
           </p>
           <p className="text-xs text-gray-500">
             {errors.length === 0
-              ? 'Complete a Reading test to automatically analyze missed questions here.'
+              ? 'Complete a Reading or Listening test to automatically analyze missed questions here.'
               : 'Try selecting All to view mistakes from other skills or question types.'}
           </p>
         </div>
@@ -175,9 +176,7 @@ export default function ErrorTrackerCard({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${
-                      err.skill_type === 'reading'
-                        ? 'bg-blue-50 text-blue-700 border-blue-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                      getSkillConfig(err.skill_type).badgeClass
                     }`}
                   >
                     {err.skill_type}
@@ -197,9 +196,9 @@ export default function ErrorTrackerCard({
                   <span className="text-[11px] text-gray-400">
                     {formatSubmittedDate(err.submitted_at)}
                   </span>
-                  {err.skill_type === 'reading' && (
+                  {getSkillConfig(err.skill_type).enabled && (
                     <Link
-                      href={`/practice/reading/${err.test_id}`}
+                      href={getPracticeHref(err.skill_type, err.test_id)}
                       className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
                     >
                       Retry <ArrowRight className="w-3 h-3" />

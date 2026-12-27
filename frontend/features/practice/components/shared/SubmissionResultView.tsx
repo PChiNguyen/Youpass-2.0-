@@ -2,9 +2,10 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { Award, Clock, RotateCcw, ArrowLeft } from 'lucide-react';
-import AnswerReviewList from '@/features/practice/components/AnswerReviewList';
-import { normalizeTestPassages } from '@/features/practice/utils/reading';
+import { ArrowLeft, Award, Clock, RotateCcw } from 'lucide-react';
+import AnswerReviewList from '@/features/practice/components/shared/AnswerReviewList';
+import { normalizeTestSections } from '@/features/practice/utils/practice';
+import { getSkillConfig } from '@/lib/skills/config';
 import { formatDuration } from '@/lib/utils/format';
 import { SubmissionDetailItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
@@ -23,24 +24,23 @@ export default function SubmissionResultView({
   onRetake,
 }: SubmissionResultViewProps) {
   const questions = test.content?.questions ?? [];
-  const passages = useMemo(() => normalizeTestPassages(test), [test]);
+  const sections = useMemo(() => normalizeTestSections(test), [test]);
+  const skillConfig = getSkillConfig(test.skill_type);
 
   const totalQuestions = questions.length;
   const rawScore = submission.raw_score ?? 0;
   const showBandCard =
     totalQuestions >= 40 && submission.achieved_band !== null;
-  const skillLabel =
-    test.skill_type.charAt(0).toUpperCase() + test.skill_type.slice(1);
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
-            href={`/skills/${test.skill_type}`}
+            href={skillConfig.hubHref}
             className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to {skillLabel} Hub
+            <ArrowLeft className="w-4 h-4" /> Back to {skillConfig.label} Hub
           </Link>
 
           <button
@@ -108,8 +108,8 @@ export default function SubmissionResultView({
 
           {totalQuestions < 40 && (
             <p className="text-xs text-gray-500">
-              Single-passage drill (&lt; 40 questions): scored by raw score and
-              accuracy. Full IELTS band conversion applies to complete
+              {skillConfig.singleDrillLabel} (&lt; 40 questions): scored by raw
+              score and accuracy. Full IELTS band conversion applies to complete
               40-question tests.
             </p>
           )}
@@ -117,7 +117,7 @@ export default function SubmissionResultView({
 
         <AnswerReviewList
           reviewItems={submission.review_items}
-          passages={passages}
+          sections={sections}
           totalQuestions={totalQuestions}
           rawScore={rawScore}
         />

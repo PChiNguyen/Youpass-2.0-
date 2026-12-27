@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Award, BookOpen, History } from 'lucide-react';
 import { formatSubmittedDate } from '@/features/dashboard/utils/dashboard';
+import { getPracticeHref, getSkillConfig } from '@/lib/skills/config';
 import { SubmissionHistoryItem } from '@/types/submission';
 import { SkillType } from '@/types/test';
 
@@ -18,19 +19,6 @@ const SKILL_TABS: readonly { key: 'all' | SkillType; label: string }[] = [
   { key: 'writing', label: 'Writing' },
   { key: 'speaking', label: 'Speaking' },
 ];
-
-function getSkillBadgeStyle(skill: SkillType): string {
-  switch (skill) {
-    case 'reading':
-      return 'bg-blue-50 text-blue-700 border-blue-200';
-    case 'listening':
-      return 'bg-amber-50 text-amber-700 border-amber-200';
-    case 'writing':
-      return 'bg-rose-50 text-rose-700 border-rose-200';
-    case 'speaking':
-      return 'bg-purple-50 text-purple-700 border-purple-200';
-  }
-}
 
 export default function PracticeHistoryCard({
   history,
@@ -96,9 +84,11 @@ export default function PracticeHistoryCard({
               {activeSkill === 'all' ? '' : `${activeSkill} `}tests yet!
             </p>
             <p className="text-xs text-gray-500">
-              {activeSkill === 'all' || activeSkill === 'reading'
-                ? 'Choose a Reading passage or Full Test and start practicing.'
-                : 'Listening, Writing, and Speaking practice rooms are coming soon. Try Reading now!'}
+              {activeSkill === 'all' ||
+              activeSkill === 'reading' ||
+              activeSkill === 'listening'
+                ? 'Choose a Reading or Listening test and start practicing.'
+                : 'Writing and Speaking practice rooms are coming soon. Try Reading or Listening now!'}
             </p>
           </div>
           <Link
@@ -111,6 +101,7 @@ export default function PracticeHistoryCard({
       ) : (
         <div className="divide-y divide-gray-100">
           {filteredHistory.map((item) => {
+            const skillConfig = getSkillConfig(item.skill_type);
             const accuracy =
               item.raw_score !== null && item.total_questions > 0
                 ? Math.round((item.raw_score / item.total_questions) * 100)
@@ -124,9 +115,7 @@ export default function PracticeHistoryCard({
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${getSkillBadgeStyle(
-                        item.skill_type
-                      )}`}
+                      className={`text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${skillConfig.badgeClass}`}
                     >
                       {item.skill_type}
                     </span>
@@ -165,9 +154,9 @@ export default function PracticeHistoryCard({
                     </span>
                   )}
 
-                  {item.skill_type === 'reading' ? (
+                  {skillConfig.enabled ? (
                     <Link
-                      href={`/practice/reading/${item.test_id}`}
+                      href={getPracticeHref(item.skill_type, item.test_id)}
                       className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-xl transition-colors"
                     >
                       Retake <ArrowRight className="w-3.5 h-3.5" />

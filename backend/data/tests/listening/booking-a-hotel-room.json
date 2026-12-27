@@ -1,8 +1,8 @@
 {
   "slug": "booking-a-hotel-room",
-  "title": "Booking a Hotel Room & Facilities",
+  "title": "[Simulation] Booking a Hotel Room & Facilities",
   "skill_type": "listening",
-  "category": "Section 1",
+  "category": "Part 1",
   "is_published": true,
   "content": {
     "meta": {
@@ -17,15 +17,17 @@
     "audio_url": "",
     "transcript": [
       "Receptionist: Good morning, Harbour View Hotel, how can I help you?",
-      "Caller: Hi, I'd like to book a double room for three nights starting Friday the 14th."
+      "Caller: Hi, I'd like to book a double room for three nights starting Friday the 14th.",
+      "Receptionist: Certainly. Does breakfast need to be included?",
+      "Caller: Yes, please, and could you reserve a parking space near the entrance?"
     ],
     "question_groups": [
       {
         "id": "g1",
-        "title": "Questions 1 - 2",
+        "title": "Questions 1 - 4",
         "type": "gap_filling",
-        "instructions": "Complete the booking notes below. Write ONE WORD AND/OR A NUMBER.",
-        "question_ids": ["1", "2"]
+        "instructions": "Complete the booking notes below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+        "question_ids": ["1", "2", "3", "4"]
       }
     ],
     "questions": [
@@ -42,6 +44,20 @@
         "type": "gap_filling",
         "prompt": "Length of stay: _____ nights",
         "correct_answer": "3"
+      },
+      {
+        "id": "3",
+        "number": 3,
+        "type": "gap_filling",
+        "prompt": "Meal option included: _____",
+        "correct_answer": "breakfast"
+      },
+      {
+        "id": "4",
+        "number": 4,
+        "type": "gap_filling",
+        "prompt": "Extra request: reserved _____ space near the entrance",
+        "correct_answer": "parking"
       }
     ]
   }

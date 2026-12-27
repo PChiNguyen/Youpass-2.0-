@@ -3,27 +3,12 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Users } from 'lucide-react';
 import { TestCompletionSummary } from '@/features/skills/hooks/useSkillCatalog';
+import { getCategoryBadgeStyle, getPracticeHref } from '@/lib/skills/config';
 import { TestSummaryItem } from '@/types/test';
 
 interface TestCardProps {
   test: TestSummaryItem;
   completion?: TestCompletionSummary | null;
-}
-
-function getCategoryBadgeStyle(category: string | null): string {
-  switch (category) {
-    case 'Passage 1':
-    case 'Section 1':
-      return 'bg-orange-500 text-white';
-    case 'Passage 2':
-    case 'Section 2':
-      return 'bg-blue-600 text-white';
-    case 'Passage 3':
-    case 'Section 3':
-      return 'bg-purple-600 text-white';
-    default:
-      return 'bg-emerald-600 text-white';
-  }
 }
 
 export default function TestCard({ test, completion }: TestCardProps) {
@@ -33,8 +18,7 @@ export default function TestCard({ test, completion }: TestCardProps) {
   const questionTypes = meta?.question_types ?? [];
   const questionCount = test.question_count;
   const categoryLabel = test.category || 'Practice Test';
-
-  const practiceHref = `/practice/${test.skill_type}/${test.id}`;
+  const practiceHref = getPracticeHref(test.skill_type, test.id);
 
   const renderStatusBadge = () => {
     if (completion?.bestBand !== null && completion?.bestBand !== undefined) {

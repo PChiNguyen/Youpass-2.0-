@@ -1,36 +1,37 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { TestItem } from '@/types/test';
+import { SkillType, TestItem } from '@/types/test';
 import { getTestById } from '@/features/practice/api';
 import { usePracticeTools } from '@/features/practice/hooks/usePracticeTools';
 import { useTestSubmission } from '@/features/practice/hooks/useTestSubmission';
 import {
-  clearReadingDraft,
-  loadReadingDraft,
-  normalizeTestPassages,
-  ReadingDraft,
-  saveReadingDraft,
-} from '@/features/practice/utils/reading';
-
-export type { NormalizedPassage } from '@/features/practice/utils/reading';
+  clearPracticeDraft,
+  loadPracticeDraft,
+  normalizeTestSections,
+  PracticeDraft,
+  savePracticeDraft,
+} from '@/features/practice/utils/practice';
 
 const TIMER_DRAFT_SAVE_INTERVAL_MS = 10_000;
 
-export function useReadingPractice(testId: string | undefined) {
+export function useTestPractice(
+  testId: string | undefined,
+  skillType: SkillType
+) {
   const [test, setTest] = useState<TestItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [activePassageIndex, setActivePassageIndex] = useState(0);
+  const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const pendingQuestionRef = useRef<string | null>(null);
-  const latestDraftRef = useRef<ReadingDraft>({
+  const latestDraftRef = useRef<PracticeDraft>({
     answers: {},
     notesText: '',
     elapsedSeconds: 0,
-    activePassageIndex: 0,
+    activeSectionIndex: 0,
   });
 
   const tools = usePracticeTools();
@@ -39,7 +40,8 @@ export function useReadingPractice(testId: string | undefined) {
   const submission = useTestSubmission({ test, testId, answers });
   const { submissionResult, resetSubmission } = submission;
 
-  const passages = useMemo(() => normalizeTestPassages(test), [test]);
+  const effectiveSkill = test?.skill_type ?? skillType;
+  const sections = useMemo(() => normalizeTestSections(test), [test]);
   const durationMinutes = test?.content?.meta?.duration_minutes;
   const durationSeconds =
     typeof durationMinutes === 'number' && durationMinutes > 0
@@ -62,15 +64,19 @@ export function useReadingPractice(testId: string | undefined) {
         if (isCancelled) return;
 
         setTest(data);
-        const normalized = normalizeTestPassages(data);
-        const draft = loadReadingDraft(testId!, normalized.length);
+        const normalized = normalizeTestSections(data);
+        const draft = loadPracticeDraft(
+          data.skill_type,
+          testId!,
+          normalized.length
+        );
         if (draft?.answers) setAnswers(draft.answers);
         if (draft?.notesText !== undefined) setNotesText(draft.notesText);
         if (draft?.elapsedSeconds !== undefined) {
           setElapsedSeconds(draft.elapsedSeconds);
         }
-        if (draft?.activePassageIndex !== undefined) {
-          setActivePassageIndex(draft.activePassageIndex);
+        if (draft?.activeSectionIndex !== undefined) {
+          setActiveSectionIndex(draft.activeSectionIndex);
         }
       } catch (err: unknown) {
         if (!isCancelled) {
@@ -94,9 +100,9 @@ export function useReadingPractice(testId: string | undefined) {
       answers,
       notesText,
       elapsedSeconds,
-      activePassageIndex,
+      activeSectionIndex,
     };
-  }, [answers, notesText, elapsedSeconds, activePassageIndex]);
+  }, [answers, notesText, elapsedSeconds, activeSectionIndex]);
 
   useEffect(() => {
     if (loading || error || !test || submissionResult) return;
@@ -110,33 +116,32 @@ export function useReadingPractice(testId: string | undefined) {
     return () => clearInterval(interval);
   }, [loading, error, test, submissionResult, durationSeconds]);
 
-  // Save immediately when answers, notes, or active passage change
   useEffect(() => {
     if (!testId || loading || error || !test || submissionResult) return;
 
-    saveReadingDraft(testId, {
+    savePracticeDraft(effectiveSkill, testId, {
       answers,
       notesText,
       elapsedSeconds: latestDraftRef.current.elapsedSeconds,
-      activePassageIndex,
+      activeSectionIndex,
     });
   }, [
     testId,
+    effectiveSkill,
     loading,
     error,
     test,
     submissionResult,
     answers,
     notesText,
-    activePassageIndex,
+    activeSectionIndex,
   ]);
 
-  // Persist timer checkpoints every 10s and on page unload without thrashing every second
   useEffect(() => {
     if (!testId || loading || error || !test || submissionResult) return;
 
     const persistLatest = () => {
-      saveReadingDraft(testId, latestDraftRef.current);
+      savePracticeDraft(effectiveSkill, testId, latestDraftRef.current);
     };
 
     const checkpoint = setInterval(persistLatest, TIMER_DRAFT_SAVE_INTERVAL_MS);
@@ -146,7 +151,7 @@ export function useReadingPractice(testId: string | undefined) {
       clearInterval(checkpoint);
       window.removeEventListener('beforeunload', persistLatest);
     };
-  }, [testId, loading, error, test, submissionResult]);
+  }, [testId, effectiveSkill, loading, error, test, submissionResult]);
 
   useEffect(() => {
     const targetQuestionId = pendingQuestionRef.current;
@@ -160,23 +165,20 @@ export function useReadingPractice(testId: string | undefined) {
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [activePassageIndex]);
+  }, [activeSectionIndex]);
 
   const handleAnswerChange = (questionId: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
   };
 
   const jumpToQuestion = (questionId: string) => {
-    const targetPassageIndex = passages.findIndex((p) =>
-      p.questions.some((q) => q.id === questionId)
+    const targetIndex = sections.findIndex((s) =>
+      s.questions.some((q) => q.id === questionId)
     );
 
-    if (
-      targetPassageIndex !== -1 &&
-      targetPassageIndex !== activePassageIndex
-    ) {
+    if (targetIndex !== -1 && targetIndex !== activeSectionIndex) {
       pendingQuestionRef.current = questionId;
-      setActivePassageIndex(targetPassageIndex);
+      setActiveSectionIndex(targetIndex);
       return;
     }
 
@@ -186,19 +188,19 @@ export function useReadingPractice(testId: string | undefined) {
   };
 
   const handleRetake = () => {
-    clearReadingDraft(testId);
+    clearPracticeDraft(effectiveSkill, testId);
     setAnswers({});
     resetTools();
     resetSubmission();
     setElapsedSeconds(0);
-    setActivePassageIndex(0);
+    setActiveSectionIndex(0);
   };
 
   return {
     test,
-    passages,
-    activePassageIndex,
-    setActivePassageIndex,
+    sections,
+    activeSectionIndex,
+    setActiveSectionIndex,
     loading,
     error,
     answers,

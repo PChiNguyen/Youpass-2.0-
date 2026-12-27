@@ -1,38 +1,42 @@
 # ROADMAP.md — YouPass 2.0 Incremental Milestones
 
-Focused on completing and hardening the core IELTS MVP loop before adding advanced features.
+Focused on keeping the core IELTS MVP clean, scalable, and verified before expanding to AI-graded skills.
 
 ---
 
-## Milestone 1: Core Reading & Auth MVP *(Current — Mostly Complete)*
+## Milestone 1: Core Reading & Auth MVP *(Complete)*
 - [x] Backend models, repos, services, and REST APIs (`auth`, `tests`, `submissions`)
 - [x] Seed script (`backend/seed_tests.py`) with Reading & Listening sample tests
 - [x] Clean frontend foundation (`types/`, `store/`, `lib/api/client.ts`, `Navbar.tsx`)
-- [x] Email & Google Login (`features/auth/` + `/login`)
-- [x] Live Reading catalog with search, passage filters, and completed band badges (`features/skills/` + `/skills/reading/*`)
-- [x] Interactive split-pane Reading practice room + 4 question renderers + auto-graded submission review (`features/practice/` + `/practice/reading/[id]`)
-- [ ] **TODO:** Build `/register` (`features/auth/components/RegisterForm.tsx` + `app/register/page.tsx`) wired to `POST /api/auth/register`
-- [ ] **TODO:** Restore Dashboard cleanly (`features/dashboard/` + `app/dashboard/page.tsx`) for target band goals, exam countdown, and submission history
+- [x] Email & Google Login (`features/auth/` + `/login`) + `/register` (`RegisterForm.tsx`)
+- [x] Live Reading catalog with search, passage filters, pagination, and completed band badges
+- [x] Split-pane Reading practice room + question renderers + auto-graded submission review
+- [x] Student Dashboard (`features/dashboard/` + `/dashboard`) for target band goals, exam countdown, history, and error tracker
 
 ---
 
-## Milestone 2: MVP Hardening & Band Accuracy
-- [x] Add test-length awareness in `backend/services/grading_service.py` (returns `None` band for `< 40`-question single-passage drills; official `4.5–9.0` scale for `>= 40` tests)
-- [x] Add optional `category`, search `q`, and pagination (`skip`, `limit`) to `GET /api/tests/` in `backend/api/test_api.py`
-- [ ] **TODO:** Hide `correct_answer` from `GET /api/tests/{test_id}` response and return per-question review data from `POST /api/submissions/` / `GET /api/submissions/{submission_id}`
-- [ ] **TODO:** Fix Submission IDOR (`submission.user_id == current_user.id` in `submission_api.py`), decouple `core/exception_handlers.py` from synchronous `AIService` calls, and prune unused Redis decorators in `backend/core/`
-- [ ] **TODO:** Add shared UI primitives (`frontend/components/ui/LoadingCard.tsx`, `ErrorCard.tsx`) to remove repeated loading/error markup
+## Milestone 2: MVP Hardening & Band Accuracy *(Complete)*
+- [x] Test-length awareness in `backend/services/grading_service.py` (`None` band for `< 40`-question drills; `4.5–9.0` scale for `>= 40` tests)
+- [x] Server-side `category`, search `q`, `completion_status`, and pagination (`skip`, `limit <= 100`) on `GET /api/tests/`
+- [x] Strip `correct_answer` (and Listening `transcript`) from public `GET /api/tests/{test_id}`; return `review_items` on submissions
+- [x] Fix Submission IDOR (`user_id == current_user.id`), admin test write gating, fail-open `RateLimiter`, pure `exception_handlers.py`, and Alembic-only schema management
+- [ ] **TODO:** Refine `GradingService.convert_raw_to_band()` if separate Cambridge Listening vs. Reading cutoffs are needed
+
 ---
 
-## Milestone 3: Expand to Listening Skill
-- [ ] **TODO:** Generalize `ReadingCatalog.tsx` into `features/skills/components/SkillCatalog.tsx` supporting both Reading and Listening
-- [ ] **TODO:** Add `/skills/listening` (+ `section1`–`section4`) routes
-- [ ] **TODO:** Build `AudioPlayerPane.tsx` and `/practice/listening/[id]/page.tsx` reusing `QuestionItem`, `PracticeHeader`, `PracticeFooter`, and `SubmissionResultView`
+## Milestone 3: Expand to Listening Skill & Option C Shared Shell *(Complete)*
+- [x] Centralized skill registry (`frontend/lib/skills/config.ts`) and composable `PracticeShell.tsx`
+- [x] Organized `frontend/features/practice/components/` into `shared/`, `reading/`, and `listening/`
+- [x] Config-driven `SkillsSidebar.tsx`, `SkillCatalog.tsx`, `TestCard.tsx`, and Dashboard Listening `Retake` / `Retry` links
+- [x] Listening catalog routes (`/skills/listening`, `/full-test`, `/part1`–`/part4`) + 5 Listening seed JSONs (`Part 1`–`Part 4` & 40-question `Full Test`)
+- [x] `AudioPlayerBar.tsx` (with empty/error fallback), `ListeningPracticeView.tsx`, `/practice/listening/[id]`, and `e2e/listening-flow.spec.ts`
+- [ ] **TODO:** Attach real hosted HTTPS MP3 URLs to Listening `audio_url` fields (object storage / CDN, never DB blobs)
+- [ ] **TODO:** Optional `table_completion` structured grid schema & renderer, source/question-type filters, and post-submit `transcript` review
 
 ---
 
 ## Milestone 4: Writing & Speaking (Async AI Grading)
-- [ ] **TODO:** Clean up `backend/workers/tasks.py` and wire Celery + Gemini (`AIService`) for Writing Task 1/2 & Speaking rubric scoring
-- [ ] **TODO:** Build Writing workspace (`PromptPane` + word-counting `EssayEditorPane` + AI feedback view)
+- [ ] **TODO:** Replace stub in `backend/workers/tasks.py` and wire Celery + Gemini (`AIService`) for Writing Task 1/2 & Speaking rubric scoring
+- [ ] **TODO:** Build Writing workspace (`WritingPracticeView` inside `PracticeShell` + word-counting essay editor + AI feedback view)
 - [ ] **TODO:** Build Speaking workspace (cue card + browser `MediaRecorder` audio capture)
 - [ ] **TODO:** Implement Reading tools sidebar (text Highlight `H` and Vocabulary lookup `T`)

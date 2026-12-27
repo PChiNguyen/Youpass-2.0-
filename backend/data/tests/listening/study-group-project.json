@@ -1,0 +1,79 @@
+{
+  "slug": "study-group-project",
+  "title": "[Simulation] Marine Plastics Research Project",
+  "skill_type": "listening",
+  "category": "Part 3",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 1680,
+      "duration_minutes": 10,
+      "cover_gradient": "from-purple-600 to-pink-700",
+      "question_types": [
+        "Multiple Choice",
+        "Multiple Choice (Multi)"
+      ]
+    },
+    "audio_url": "",
+    "transcript": [
+      "Maya: I think we should compare two local beaches rather than surveying five sites poorly.",
+      "Leo: Agreed. Our tutor also warned us that the literature review needs clearer citations.",
+      "Maya: For Friday's presentation, let's include both our sampling timeline and the plastic weight chart."
+    ],
+    "question_groups": [
+      {
+        "id": "g1",
+        "title": "Questions 1 - 2",
+        "type": "multiple_choice",
+        "instructions": "Choose the correct letter, A, B, or C.",
+        "question_ids": ["1", "2"]
+      },
+      {
+        "id": "g2",
+        "title": "Question 3",
+        "type": "multiple_choice_many",
+        "instructions": "Choose TWO letters, A–D.",
+        "question_ids": ["3"]
+      }
+    ],
+    "questions": [
+      {
+        "id": "1",
+        "number": 1,
+        "type": "multiple_choice",
+        "prompt": "How many beaches do Maya and Leo decide to compare?",
+        "options": [
+          "A. Two",
+          "B. Three",
+          "C. Five"
+        ],
+        "correct_answer": "A"
+      },
+      {
+        "id": "2",
+        "number": 2,
+        "type": "multiple_choice",
+        "prompt": "What did their tutor say needs improvement?",
+        "options": [
+          "A. Lab equipment safety",
+          "B. Citations in the literature review",
+          "C. Slide color contrast"
+        ],
+        "correct_answer": "B"
+      },
+      {
+        "id": "3",
+        "number": 3,
+        "type": "multiple_choice_many",
+        "prompt": "Which TWO items will they include in Friday's presentation?",
+        "options": [
+          "A. Live water samples",
+          "B. Sampling timeline",
+          "C. Student interview audio",
+          "D. Plastic weight chart"
+        ],
+        "correct_answer": ["B", "D"]
+      }
+    ]
+  }
+}

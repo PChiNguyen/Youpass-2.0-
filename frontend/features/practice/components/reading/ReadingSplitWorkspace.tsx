@@ -2,15 +2,15 @@
 
 import { RefObject } from 'react';
 import { GripVertical } from 'lucide-react';
-import { NormalizedPassage } from '@/features/practice/utils/reading';
+import QuestionItem from '@/features/practice/components/shared/QuestionItem';
+import { NormalizedSection } from '@/features/practice/utils/practice';
 import { QuestionGroup, TestQuestion } from '@/types/test';
-import QuestionItem from '@/features/practice/components/QuestionItem';
 
 interface ReadingSplitWorkspaceProps {
   testTitle: string;
   testCategory: string | null;
-  passageCount: number;
-  activePassage: NormalizedPassage | undefined;
+  sectionCount: number;
+  activeSection: NormalizedSection | undefined;
   allQuestions: TestQuestion[];
   answers: Record<string, string>;
   fontSize: 'sm' | 'base' | 'lg';
@@ -28,8 +28,8 @@ function getPassageTextSizeClass(fontSize: 'sm' | 'base' | 'lg'): string {
 export default function ReadingSplitWorkspace({
   testTitle,
   testCategory,
-  passageCount,
-  activePassage,
+  sectionCount,
+  activeSection,
   allQuestions,
   answers,
   fontSize,
@@ -37,7 +37,7 @@ export default function ReadingSplitWorkspace({
   rightPaneRef,
   onAnswerChange,
 }: ReadingSplitWorkspaceProps) {
-  const groups: QuestionGroup[] = activePassage?.questionGroups ?? [];
+  const groups: QuestionGroup[] = activeSection?.questionGroups ?? [];
   const questionMap = new Map<string, TestQuestion>();
   for (const q of allQuestions) {
     questionMap.set(q.id, q);
@@ -53,22 +53,22 @@ export default function ReadingSplitWorkspace({
       >
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2 pb-2">
-            {(activePassage?.label || testCategory) && (
+            {(activeSection?.label || testCategory) && (
               <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
-                {passageCount > 1
-                  ? activePassage?.label
-                  : testCategory || activePassage?.label}
+                {sectionCount > 1
+                  ? activeSection?.label
+                  : testCategory || activeSection?.label}
               </span>
             )}
             <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
-              {activePassage?.title ?? testTitle}
+              {activeSection?.title ?? testTitle}
             </h1>
           </div>
 
           <div className={`space-y-4 text-gray-800 ${passageTextSizeClass}`}>
-            {activePassage?.paragraphs &&
-            activePassage.paragraphs.length > 0 ? (
-              activePassage.paragraphs.map((para, idx) => (
+            {activeSection?.paragraphs &&
+            activeSection.paragraphs.length > 0 ? (
+              activeSection.paragraphs.map((para, idx) => (
                 <p key={idx}>{para}</p>
               ))
             ) : (

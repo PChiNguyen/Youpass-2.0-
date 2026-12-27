@@ -3,7 +3,7 @@
 import {
   extractOptionKey,
   QuestionInputProps,
-} from '@/features/practice/components/QuestionChoiceInputs';
+} from '@/features/practice/components/shared/QuestionChoiceInputs';
 
 export function InlineGapInput({
   question,
