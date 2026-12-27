@@ -11,13 +11,14 @@ import {
   PenTool,
   RefreshCw,
 } from 'lucide-react';
+import CatalogFilterBar from '@/features/skills/components/CatalogFilterBar';
+import CatalogPagination from '@/features/skills/components/CatalogPagination';
+import TestCard from '@/features/skills/components/TestCard';
 import {
   CATALOG_PAGE_SIZE,
   useSkillCatalog,
 } from '@/features/skills/hooks/useSkillCatalog';
-import CatalogFilterBar from '@/features/skills/components/CatalogFilterBar';
-import CatalogPagination from '@/features/skills/components/CatalogPagination';
-import TestCard from '@/features/skills/components/TestCard';
+import { getSkillCatalogCategories } from '@/lib/skills/config';
 import { SkillType } from '@/types/test';
 
 interface SkillCatalogProps {
@@ -27,20 +28,6 @@ interface SkillCatalogProps {
   categories?: readonly string[];
   fixedCategory?: string;
 }
-
-const DEFAULT_CATEGORIES: Record<SkillType, readonly string[]> = {
-  reading: ['all', 'Full Test', 'Passage 1', 'Passage 2', 'Passage 3'],
-  listening: [
-    'all',
-    'Full Test',
-    'Section 1',
-    'Section 2',
-    'Section 3',
-    'Section 4',
-  ],
-  writing: ['all', 'Task 1', 'Task 2'],
-  speaking: ['all', 'Part 1', 'Part 2', 'Part 3'],
-};
 
 function renderSkillIcon(skillType: SkillType) {
   switch (skillType) {
@@ -78,7 +65,7 @@ export default function SkillCatalog({
   categories,
   fixedCategory,
 }: SkillCatalogProps) {
-  const effectiveCategories = categories ?? DEFAULT_CATEGORIES[skillType];
+  const effectiveCategories = categories ?? getSkillCatalogCategories(skillType);
 
   const {
     isAuthenticated,

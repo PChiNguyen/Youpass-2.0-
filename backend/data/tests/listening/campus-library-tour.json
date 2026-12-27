@@ -1,0 +1,92 @@
+{
+  "slug": "campus-library-tour",
+  "title": "[Simulation] Campus Library Orientation Tour",
+  "skill_type": "listening",
+  "category": "Part 2",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 2140,
+      "duration_minutes": 10,
+      "cover_gradient": "from-blue-600 to-indigo-700",
+      "question_types": [
+        "Multiple Choice",
+        "Matching Information"
+      ]
+    },
+    "audio_url": "",
+    "transcript": [
+      "Guide: Welcome to the Northgate Library. Opening hours extend until midnight during exam weeks.",
+      "Guide: Group study rooms on the second floor can be booked online for up to two hours.",
+      "Guide: The rare maps archive sits on the basement level, while the quiet reading hall is on the top floor."
+    ],
+    "question_groups": [
+      {
+        "id": "g1",
+        "title": "Questions 1 - 2",
+        "type": "multiple_choice",
+        "instructions": "Choose the correct letter, A, B, or C.",
+        "question_ids": ["1", "2"]
+      },
+      {
+        "id": "g2",
+        "title": "Questions 3 - 4",
+        "type": "matching_information",
+        "instructions": "Match each library facility with its correct floor.",
+        "question_ids": ["3", "4"]
+      }
+    ],
+    "questions": [
+      {
+        "id": "1",
+        "number": 1,
+        "type": "multiple_choice",
+        "prompt": "When does the library stay open until midnight?",
+        "options": [
+          "A. Every weekend all year",
+          "B. During exam weeks",
+          "C. Only on public holidays"
+        ],
+        "correct_answer": "B"
+      },
+      {
+        "id": "2",
+        "number": 2,
+        "type": "multiple_choice",
+        "prompt": "How long may students reserve a group study room?",
+        "options": [
+          "A. Thirty minutes",
+          "B. One hour",
+          "C. Up to two hours"
+        ],
+        "correct_answer": "C"
+      },
+      {
+        "id": "3",
+        "number": 3,
+        "type": "matching_information",
+        "prompt": "Rare maps archive",
+        "options": [
+          "A. Basement",
+          "B. Ground floor",
+          "C. Second floor",
+          "D. Top floor"
+        ],
+        "correct_answer": "A"
+      },
+      {
+        "id": "4",
+        "number": 4,
+        "type": "matching_information",
+        "prompt": "Quiet reading hall",
+        "options": [
+          "A. Basement",
+          "B. Ground floor",
+          "C. Second floor",
+          "D. Top floor"
+        ],
+        "correct_answer": "D"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import ReadingPracticeView from '@/features/practice/components/ReadingPracticeView';
+import ReadingPracticeView from '@/features/practice/components/reading/ReadingPracticeView';
 
 async function ReadingPracticeLoader({
   params,

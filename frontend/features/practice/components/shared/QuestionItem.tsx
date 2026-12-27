@@ -3,11 +3,11 @@
 import {
   MultiSelectInput,
   SingleChoiceInput,
-} from '@/features/practice/components/QuestionChoiceInputs';
+} from '@/features/practice/components/shared/QuestionChoiceInputs';
 import {
   InlineGapInput,
   MatchingSelectInput,
-} from '@/features/practice/components/QuestionTextInputs';
+} from '@/features/practice/components/shared/QuestionTextInputs';
 import { TestQuestion } from '@/types/test';
 
 interface QuestionItemProps {

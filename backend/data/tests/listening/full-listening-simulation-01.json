@@ -1,0 +1,162 @@
+{
+  "slug": "full-listening-simulation-01",
+  "title": "[Simulation Full Test 1] Sports Centre, Museum, Energy & Coral Reefs",
+  "skill_type": "listening",
+  "category": "Full Test",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 3410,
+      "duration_minutes": 40,
+      "cover_gradient": "from-emerald-600 to-teal-700",
+      "question_types": [
+        "Note Completion",
+        "Sentence Completion",
+        "Multiple Choice",
+        "Matching Information",
+        "Matching Features"
+      ]
+    },
+    "audio_url": "",
+    "transcript": [
+      "Part 1: Dialogue regarding Riverview Sports Centre membership registration.",
+      "Part 2: Guided audio tour of the Maritime Harbour Museum.",
+      "Part 3: Seminar discussion comparing solar, wind, tidal, and battery projects.",
+      "Part 4: Academic lecture on coral reef ecosystems and conservation."
+    ],
+    "passages": [
+      {
+        "id": "p1",
+        "label": "Part 1",
+        "title": "Riverview Sports Centre Enquiry",
+        "paragraphs": []
+      },
+      {
+        "id": "p2",
+        "label": "Part 2",
+        "title": "Harbour Museum Audio Guide",
+        "paragraphs": []
+      },
+      {
+        "id": "p3",
+        "label": "Part 3",
+        "title": "Renewable Energy Seminar",
+        "paragraphs": []
+      },
+      {
+        "id": "p4",
+        "label": "Part 4",
+        "title": "The Biology of Coral Reefs",
+        "paragraphs": []
+      }
+    ],
+    "question_groups": [
+      {
+        "id": "g1",
+        "passage_id": "p1",
+        "title": "Questions 1 - 5",
+        "type": "gap_filling",
+        "instructions": "Complete the registration notes below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+        "question_ids": ["1", "2", "3", "4", "5"]
+      },
+      {
+        "id": "g2",
+        "passage_id": "p1",
+        "title": "Questions 6 - 10",
+        "type": "sentence_completion",
+        "instructions": "Complete the sentences below.\nWrite ONE WORD ONLY for each answer.",
+        "question_ids": ["6", "7", "8", "9", "10"]
+      },
+      {
+        "id": "g3",
+        "passage_id": "p2",
+        "title": "Questions 11 - 15",
+        "type": "multiple_choice",
+        "instructions": "Choose the correct letter, A, B, or C.",
+        "question_ids": ["11", "12", "13", "14", "15"]
+      },
+      {
+        "id": "g4",
+        "passage_id": "p2",
+        "title": "Questions 16 - 20",
+        "type": "matching_information",
+        "instructions": "Match each exhibit with its gallery location.",
+        "question_ids": ["16", "17", "18", "19", "20"]
+      },
+      {
+        "id": "g5",
+        "passage_id": "p3",
+        "title": "Questions 21 - 25",
+        "type": "multiple_choice",
+        "instructions": "Choose the correct letter, A, B, or C.",
+        "question_ids": ["21", "22", "23", "24", "25"]
+      },
+      {
+        "id": "g6",
+        "passage_id": "p3",
+        "title": "Questions 26 - 30",
+        "type": "matching_features",
+        "instructions": "Match each project feature with the energy source discussed.",
+        "question_ids": ["26", "27", "28", "29", "30"]
+      },
+      {
+        "id": "g7",
+        "passage_id": "p4",
+        "title": "Questions 31 - 35",
+        "type": "gap_filling",
+        "instructions": "Complete the lecture summary below.\nWrite ONE WORD ONLY for each answer.",
+        "question_ids": ["31", "32", "33", "34", "35"]
+      },
+      {
+        "id": "g8",
+        "passage_id": "p4",
+        "title": "Questions 36 - 40",
+        "type": "sentence_completion",
+        "instructions": "Complete the sentences below.\nWrite ONE WORD ONLY for each answer.",
+        "question_ids": ["36", "37", "38", "39", "40"]
+      }
+    ],
+    "questions": [
+      {"id": "1", "number": 1, "type": "gap_filling", "prompt": "Member surname: _____", "correct_answer": "Carter"},
+      {"id": "2", "number": 2, "type": "gap_filling", "prompt": "Monthly fee: $_____", "correct_answer": "45"},
+      {"id": "3", "number": 3, "type": "gap_filling", "prompt": "Preferred swimming day: _____", "correct_answer": "Tuesday"},
+      {"id": "4", "number": 4, "type": "gap_filling", "prompt": "Locker deposit amount: $_____", "correct_answer": "10"},
+      {"id": "5", "number": 5, "type": "gap_filling", "prompt": "Street address: 28 _____ Road", "correct_answer": "Bridge"},
+      {"id": "6", "number": 6, "type": "sentence_completion", "prompt": "Members must bring a clean _____ to the indoor pool.", "correct_answer": "towel"},
+      {"id": "7", "number": 7, "type": "sentence_completion", "prompt": "The gym closes early every _____ for maintenance.", "correct_answer": "Sunday"},
+      {"id": "8", "number": 8, "type": "sentence_completion", "prompt": "Free bicycle racks sit beside the main _____.", "correct_answer": "gate"},
+      {"id": "9", "number": 9, "type": "sentence_completion", "prompt": "Yoga classes take place in the _____ studio.", "correct_answer": "east"},
+      {"id": "10", "number": 10, "type": "sentence_completion", "prompt": "ID cards are collected from the _____ desk.", "correct_answer": "reception"},
+      {"id": "11", "number": 11, "type": "multiple_choice", "prompt": "When was the Harbour Museum originally built?", "options": ["A. 1884", "B. 1912", "C. 1936"], "correct_answer": "A"},
+      {"id": "12", "number": 12, "type": "multiple_choice", "prompt": "Which exhibition has free admission all month?", "options": ["A. Polar Expeditions", "B. Coastal Lighthouses", "C. Modern Ferries"], "correct_answer": "B"},
+      {"id": "13", "number": 13, "type": "multiple_choice", "prompt": "What is banned inside the textile gallery?", "options": ["A. Pencils", "B. Sketchbooks", "C. Flash photography"], "correct_answer": "C"},
+      {"id": "14", "number": 14, "type": "multiple_choice", "prompt": "Where should visitors leave large backpacks?", "options": ["A. West cloakroom", "B. Courtyard café", "C. Gift shop"], "correct_answer": "A"},
+      {"id": "15", "number": 15, "type": "multiple_choice", "prompt": "How often does the documentary film screen?", "options": ["A. Every twenty minutes", "B. Every hour", "C. Twice a day"], "correct_answer": "B"},
+      {"id": "16", "number": 16, "type": "matching_information", "prompt": "Brass navigation instruments", "options": ["A. Gallery A", "B. Gallery B", "C. Gallery C", "D. Gallery D"], "correct_answer": "A"},
+      {"id": "17", "number": 17, "type": "matching_information", "prompt": "Wooden fishing boat replica", "options": ["A. Gallery A", "B. Gallery B", "C. Gallery C", "D. Gallery D"], "correct_answer": "C"},
+      {"id": "18", "number": 18, "type": "matching_information", "prompt": "Historic harbour charts", "options": ["A. Gallery A", "B. Gallery B", "C. Gallery C", "D. Gallery D"], "correct_answer": "B"},
+      {"id": "19", "number": 19, "type": "matching_information", "prompt": "Deep-sea diving helmets", "options": ["A. Gallery A", "B. Gallery B", "C. Gallery C", "D. Gallery D"], "correct_answer": "D"},
+      {"id": "20", "number": 20, "type": "matching_information", "prompt": "Lighthouse Fresnel lens", "options": ["A. Gallery A", "B. Gallery B", "C. Gallery C", "D. Gallery D"], "correct_answer": "B"},
+      {"id": "21", "number": 21, "type": "multiple_choice", "prompt": "Why do the students drop the wave-buoy case study?", "options": ["A. Missing cost figures", "B. Outdated location maps", "C. Too many pages"], "correct_answer": "A"},
+      {"id": "22", "number": 22, "type": "multiple_choice", "prompt": "Which strength of rooftop solar do both speakers highlight?", "options": ["A. Low night output", "B. Fast urban installation", "C. Zero roof weight"], "correct_answer": "B"},
+      {"id": "23", "number": 23, "type": "multiple_choice", "prompt": "What risk concerns the lecturer most about offshore wind?", "options": ["A. Salt corrosion costs", "B. Passenger ship speed", "C. Tourism brochures"], "correct_answer": "A"},
+      {"id": "24", "number": 24, "type": "multiple_choice", "prompt": "When must the written draft be uploaded?", "options": ["A. Monday morning", "B. Wednesday noon", "C. Friday evening"], "correct_answer": "C"},
+      {"id": "25", "number": 25, "type": "multiple_choice", "prompt": "What format does the tutor prefer for appendix data?", "options": ["A. Printed posters", "B. Summary tables", "C. Voice memos"], "correct_answer": "B"},
+      {"id": "26", "number": 26, "type": "matching_features", "prompt": "Follows predictable lunar cycles", "options": ["A. Solar", "B. Wind", "C. Tidal", "D. Battery"], "correct_answer": "C"},
+      {"id": "27", "number": 27, "type": "matching_features", "prompt": "Stores surplus midday electricity", "options": ["A. Solar", "B. Wind", "C. Tidal", "D. Battery"], "correct_answer": "D"},
+      {"id": "28", "number": 28, "type": "matching_features", "prompt": "Performs best on flat warehouse roofs", "options": ["A. Solar", "B. Wind", "C. Tidal", "D. Battery"], "correct_answer": "A"},
+      {"id": "29", "number": 29, "type": "matching_features", "prompt": "Requires taller turbines inland", "options": ["A. Solar", "B. Wind", "C. Tidal", "D. Battery"], "correct_answer": "B"},
+      {"id": "30", "number": 30, "type": "matching_features", "prompt": "Reduces evening peak grid demand", "options": ["A. Solar", "B. Wind", "C. Tidal", "D. Battery"], "correct_answer": "D"},
+      {"id": "31", "number": 31, "type": "gap_filling", "prompt": "Coral skeletons are primarily formed from calcium _____.", "correct_answer": "carbonate"},
+      {"id": "32", "number": 32, "type": "gap_filling", "prompt": "Symbiotic algae supply reefs with oxygen and _____.", "correct_answer": "nutrients"},
+      {"id": "33", "number": 33, "type": "gap_filling", "prompt": "Shallow reefs require clear, sunlit _____ to survive.", "correct_answer": "water"},
+      {"id": "34", "number": 34, "type": "gap_filling", "prompt": "Rising ocean temperatures trigger widespread coral _____.", "correct_answer": "bleaching"},
+      {"id": "35", "number": 35, "type": "gap_filling", "prompt": "Healthy reefs shield coastlines from severe storm _____.", "correct_answer": "waves"},
+      {"id": "36", "number": 36, "type": "sentence_completion", "prompt": "Marine biologists track reef recovery using underwater _____.", "correct_answer": "cameras"},
+      {"id": "37", "number": 37, "type": "sentence_completion", "prompt": "Fragments grown in nurseries are later fixed onto bare _____.", "correct_answer": "rock"},
+      {"id": "38", "number": 38, "type": "sentence_completion", "prompt": "Protected marine zones limit commercial _____ near reefs.", "correct_answer": "fishing"},
+      {"id": "39", "number": 39, "type": "sentence_completion", "prompt": "Runoff carrying excess farm _____ encourages harmful algae.", "correct_answer": "fertilizer"},
+      {"id": "40", "number": 40, "type": "sentence_completion", "prompt": "Local tourism revenue helps fund ongoing reef _____.", "correct_answer": "research"}
+    ]
+  }
+}

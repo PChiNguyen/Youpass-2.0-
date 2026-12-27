@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { NormalizedPassage } from '@/features/practice/utils/reading';
+import { NormalizedSection } from '@/features/practice/utils/practice';
 import { SubmissionReviewItem } from '@/types/submission';
 
 interface AnswerReviewListProps {
   reviewItems: SubmissionReviewItem[];
-  passages: NormalizedPassage[];
+  sections: NormalizedSection[];
   totalQuestions: number;
   rawScore: number;
 }
@@ -15,18 +15,21 @@ interface AnswerReviewListProps {
 function formatDisplayText(value: string | string[] | null | undefined): string {
   if (value === null || value === undefined) return '';
   if (Array.isArray(value)) {
-    return value.map((item) => String(item).trim()).filter(Boolean).join(', ');
+    return value
+      .map((item) => String(item).trim())
+      .filter(Boolean)
+      .join(', ');
   }
   return String(value).trim();
 }
 
 export default function AnswerReviewList({
   reviewItems,
-  passages,
+  sections,
   totalQuestions,
   rawScore,
 }: AnswerReviewListProps) {
-  const [selectedPassageId, setSelectedPassageId] = useState<string>('all');
+  const [selectedSectionId, setSelectedSectionId] = useState<string>('all');
 
   const reviewByQuestionId = useMemo(() => {
     const map = new Map<string, SubmissionReviewItem>();
@@ -36,18 +39,24 @@ export default function AnswerReviewList({
     return map;
   }, [reviewItems]);
 
-  const isMultiPassage = passages.length > 1;
+  const isMultiSection = sections.length > 1;
   const displayedItems = useMemo(() => {
-    if (!isMultiPassage || selectedPassageId === 'all') {
+    if (!isMultiSection || selectedSectionId === 'all') {
       return reviewItems;
     }
-    const targetPassage = passages.find((p) => p.id === selectedPassageId);
-    if (!targetPassage) return reviewItems;
+    const targetSection = sections.find((s) => s.id === selectedSectionId);
+    if (!targetSection) return reviewItems;
 
-    return targetPassage.questions
+    return targetSection.questions
       .map((q) => reviewByQuestionId.get(q.id))
       .filter((item): item is SubmissionReviewItem => Boolean(item));
-  }, [isMultiPassage, passages, reviewByQuestionId, reviewItems, selectedPassageId]);
+  }, [
+    isMultiSection,
+    sections,
+    reviewByQuestionId,
+    reviewItems,
+    selectedSectionId,
+  ]);
 
   return (
     <div className="bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
@@ -56,13 +65,13 @@ export default function AnswerReviewList({
           Answer Key &amp; Review
         </h2>
 
-        {isMultiPassage && (
+        {isMultiSection && (
           <div className="flex items-center gap-1.5 bg-gray-50 p-1 rounded-2xl border border-gray-200/70 overflow-x-auto">
             <button
               type="button"
-              onClick={() => setSelectedPassageId('all')}
+              onClick={() => setSelectedSectionId('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                selectedPassageId === 'all'
+                selectedSectionId === 'all'
                   ? 'bg-white text-emerald-700 shadow-sm'
                   : 'text-gray-500 hover:text-gray-900'
               }`}
@@ -70,23 +79,23 @@ export default function AnswerReviewList({
               All ({rawScore}/{totalQuestions})
             </button>
 
-            {passages.map((p) => {
-              const pCorrect = p.questions.filter(
+            {sections.map((s) => {
+              const sCorrect = s.questions.filter(
                 (q) => reviewByQuestionId.get(q.id)?.is_correct
               ).length;
 
               return (
                 <button
-                  key={p.id}
+                  key={s.id}
                   type="button"
-                  onClick={() => setSelectedPassageId(p.id)}
+                  onClick={() => setSelectedSectionId(s.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    selectedPassageId === p.id
+                    selectedSectionId === s.id
                       ? 'bg-white text-emerald-700 shadow-sm'
                       : 'text-gray-500 hover:text-gray-900'
                   }`}
                 >
-                  {p.label} ({pCorrect}/{p.questions.length})
+                  {s.label} ({sCorrect}/{s.questions.length})
                 </button>
               );
             })}

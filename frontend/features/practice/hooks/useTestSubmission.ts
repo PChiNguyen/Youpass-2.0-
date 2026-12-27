@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { SubmissionDetailItem } from '@/types/submission';
 import { TestItem } from '@/types/test';
 import { submitTestAnswers } from '@/features/practice/api';
-import { clearReadingDraft } from '@/features/practice/utils/reading';
+import { clearPracticeDraft } from '@/features/practice/utils/practice';
 
 interface UseTestSubmissionOptions {
   test: TestItem | null;
@@ -44,7 +44,7 @@ export function useTestSubmission({
         { test_id: test.id, user_answers: answers },
         token
       );
-      clearReadingDraft(testId);
+      clearPracticeDraft(test.skill_type, testId);
       setSubmissionResult(result);
       setIsConfirmModalOpen(false);
     } catch (err: unknown) {

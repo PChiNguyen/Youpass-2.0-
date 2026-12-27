@@ -51,13 +51,12 @@ class TestQuestionPublicSchema(BaseModel):
 
 
 class TestContentPublicSchema(BaseModel):
-    """Student-safe test content projection without answer keys."""
+    """Student-safe test content projection without answer keys or listening transcripts."""
 
     meta: TestMetaSchema | None = None
     passage: TestPassageSchema | None = None
     passages: list[TestPassageSchema] | None = Field(default=None, min_length=1)
     audio_url: str | None = None
-    transcript: list[str] | None = None
     question_groups: list[QuestionGroupSchema] = Field(default_factory=list)
     questions: list[TestQuestionPublicSchema] = Field(default_factory=list)
 

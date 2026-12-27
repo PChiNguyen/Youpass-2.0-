@@ -192,3 +192,98 @@ def test_delete_test_success(client: TestClient, admin_token: str, mock_test: Te
     headers = {"Authorization": f"Bearer {admin_token}"}
     response = client.delete(f"/api/tests/{mock_test.id}", headers=headers)
     assert response.status_code == 204, f"Raw Error Response: {response.text}"
+
+
+def test_get_all_tests_completion_status_filtering(
+    client: TestClient, admin_token: str, user_token: str
+) -> None:
+    """Tests server-side completed/uncompleted catalog filtering and pagination."""
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    student_headers = {"Authorization": f"Bearer {user_token}"}
+
+    created_ids: list[str] = []
+    for idx in range(3):
+        res = client.post(
+            "/api/tests/",
+            json={
+                "slug": f"completion-filter-{idx}",
+                "title": f"Completion Filter Test {idx}",
+                "skill_type": "reading",
+                "category": "Passage 1",
+                "content": {"questions": [{"id": "1", "correct_answer": "TRUE"}]},
+            },
+            headers=admin_headers,
+        )
+        assert res.status_code == 201
+        created_ids.append(res.json()["id"])
+
+    assert (
+        client.post(
+            "/api/submissions/",
+            json={"test_id": created_ids[0], "user_answers": {"1": "TRUE"}},
+            headers=student_headers,
+        ).status_code
+        == 201
+    )
+
+    anon_completed = client.get("/api/tests/?completion_status=completed")
+    assert anon_completed.status_code == 200
+    assert anon_completed.json()["total"] == 0
+    assert client.get("/api/tests/?completion_status=invalid").status_code == 422
+
+    comp_res = client.get(
+        "/api/tests/?skill_type=reading&q=Completion%20Filter&completion_status=completed",
+        headers=student_headers,
+    )
+    assert comp_res.status_code == 200
+    assert comp_res.json()["total"] == 1
+    assert comp_res.json()["items"][0]["id"] == created_ids[0]
+
+    uncomp_res = client.get(
+        "/api/tests/?skill_type=reading&q=Completion%20Filter&completion_status=uncompleted&limit=1",
+        headers=student_headers,
+    )
+    assert uncomp_res.status_code == 200
+    assert uncomp_res.json()["total"] == 2
+    assert len(uncomp_res.json()["items"]) == 1
+    assert uncomp_res.json()["items"][0]["id"] != created_ids[0]
+
+
+def test_get_listening_test_strips_transcript_and_preserves_audio_url(
+    client: TestClient, admin_token: str
+) -> None:
+    """Public GET /api/tests/{id} strips Listening transcript while keeping audio_url."""
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    create_res = client.post(
+        "/api/tests/",
+        json={
+            "slug": "public-transcript-strip-test",
+            "title": "Public Transcript Strip Test",
+            "skill_type": "listening",
+            "category": "Part 1",
+            "content": {
+                "audio_url": "https://cdn.example.com/audio/part1.mp3",
+                "transcript": ["Speaker A: The secret answer is double."],
+                "questions": [
+                    {
+                        "id": "1",
+                        "number": 1,
+                        "type": "gap_filling",
+                        "prompt": "Room type: _____",
+                        "correct_answer": "double",
+                    }
+                ],
+            },
+        },
+        headers=admin_headers,
+    )
+    assert create_res.status_code == 201
+    assert create_res.json()["content"]["transcript"] == ["Speaker A: The secret answer is double."]
+
+    test_id = create_res.json()["id"]
+    public_res = client.get(f"/api/tests/{test_id}")
+    assert public_res.status_code == 200
+    public_content = public_res.json()["content"]
+    assert public_content["audio_url"] == "https://cdn.example.com/audio/part1.mp3"
+    assert "transcript" not in public_content
+    assert "correct_answer" not in public_content["questions"][0]
