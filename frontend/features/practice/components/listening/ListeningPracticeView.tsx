@@ -57,7 +57,10 @@ export default function ListeningPracticeView({
       fontSize={practice.fontSize}
       showFontToggle={false}
       headerCenter={
-        <AudioPlayerBar audioUrl={practice.test?.content?.audio_url} />
+        <AudioPlayerBar
+          key={practice.test?.content?.audio_url ?? 'no-audio'}
+          audioUrl={practice.test?.content?.audio_url}
+        />
       }
       onCycleFontSize={practice.cycleFontSize}
       showNotes={practice.showNotes}

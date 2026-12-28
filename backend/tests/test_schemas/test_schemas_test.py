@@ -171,3 +171,32 @@ def test_seed_data_files_validate_against_schema():
             assert validated.content.passages is not None
             assert len(validated.content.passages) == 3
             assert len(validated.content.questions) == 40
+
+
+def test_test_create_validates_audio_url() -> None:
+    for valid_url in [
+        None,
+        "",
+        "   ",
+        "/audio/sample-hotel.wav",
+        "https://cdn.example.com/audio/part1.mp3",
+    ]:
+        item = TestCreate(
+            title="Valid Audio URL",
+            skill_type=SkillType.LISTENING,
+            content={"audio_url": valid_url, "questions": []},
+        )
+        assert item.content is not None
+
+    for bad_url in [
+        "javascript:alert(1)",
+        "frontend/public/audio/test.mp3",
+        "//evil.com/audio.mp3",
+        "https://",
+    ]:
+        with pytest.raises(ValidationError, match="audio_url"):
+            TestCreate(
+                title="Invalid Audio URL",
+                skill_type=SkillType.LISTENING,
+                content={"audio_url": bad_url, "questions": []},
+            )

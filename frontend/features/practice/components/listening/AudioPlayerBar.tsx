@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Loader2,
@@ -27,6 +27,7 @@ function formatAudioTime(seconds: number): string {
 
 export default function AudioPlayerBar({ audioUrl }: AudioPlayerBarProps) {
   const cleanUrl = audioUrl?.trim() ?? '';
+  const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const [panelOpen, setPanelOpen] = useState(false);
@@ -37,6 +38,29 @@ export default function AudioPlayerBar({ audioUrl }: AudioPlayerBarProps) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPanelOpen(false);
+    };
+    const handleMouseDown = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setPanelOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, [panelOpen]);
 
   if (!cleanUrl) {
     return (
@@ -98,7 +122,7 @@ export default function AudioPlayerBar({ audioUrl }: AudioPlayerBarProps) {
   };
 
   return (
-    <div className="relative shrink-0">
+    <div ref={containerRef} className="relative shrink-0">
       <audio
         ref={audioRef}
         src={cleanUrl}
@@ -109,6 +133,7 @@ export default function AudioPlayerBar({ audioUrl }: AudioPlayerBarProps) {
         onWaiting={() => setIsLoading(true)}
         onCanPlay={() => setIsLoading(false)}
         onLoadedMetadata={(e) => {
+          e.currentTarget.playbackRate = playbackRate;
           setDuration(e.currentTarget.duration);
           setIsLoading(false);
           setHasError(false);
@@ -125,10 +150,11 @@ export default function AudioPlayerBar({ audioUrl }: AudioPlayerBarProps) {
         <button
           type="button"
           onClick={handleRetry}
+          title="Could not load audio. Check that audio_url is a direct .mp3/.wav link."
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-700 cursor-pointer"
         >
           <AlertCircle className="w-3.5 h-3.5" />
-          <span>Audio error</span>
+          <span>Audio error — Retry</span>
           <RotateCcw className="w-3 h-3" />
         </button>
       ) : (
@@ -177,11 +203,12 @@ export default function AudioPlayerBar({ audioUrl }: AudioPlayerBarProps) {
                 type="range"
                 aria-label="Seek audio position"
                 min={0}
-                max={duration || 1}
+                max={duration > 0 ? duration : 1}
                 step={0.5}
-                value={Math.min(currentTime, duration || 1)}
+                disabled={duration <= 0}
+                value={duration > 0 ? Math.min(currentTime, duration) : 0}
                 onChange={handleSeek}
-                className="w-full accent-amber-500 cursor-pointer"
+                className="w-full accent-amber-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               />
               <div className="flex justify-between text-[11px] font-mono text-gray-500">
                 <span>{formatAudioTime(currentTime)}</span>
