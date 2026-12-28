@@ -19,7 +19,8 @@ help:
 # ==============================================================================
 run:
 	python -m uvicorn main:app --reload
-
+load-tests: 
+	python seed_tests.py
 req:
 	pip freeze > requirements.txt
 

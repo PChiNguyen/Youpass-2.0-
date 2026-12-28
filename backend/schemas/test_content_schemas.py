@@ -1,4 +1,24 @@
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from urllib.parse import urlparse
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+def _validate_audio_url(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return ""
+    if cleaned.startswith("//"):
+        raise ValueError("audio_url must not use a protocol-relative '//' URL.")
+    if cleaned.startswith("/"):
+        return cleaned
+    parsed = urlparse(cleaned)
+    if parsed.scheme in {"http", "https"} and parsed.netloc:
+        return cleaned
+    raise ValueError(
+        "audio_url must be empty, a root-relative '/...' path, or a valid http(s) URL."
+    )
 
 
 class TestMetaSchema(BaseModel):
@@ -73,6 +93,11 @@ class TestContentSchema(BaseModel):
     questions: list[TestQuestionSchema] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="allow")
+
+    @field_validator("audio_url")
+    @classmethod
+    def validate_audio_url(cls, value: str | None) -> str | None:
+        return _validate_audio_url(value)
 
     def _collect_passage_ids(self) -> set[str]:
         if self.passage is not None and self.passages is not None:

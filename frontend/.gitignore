@@ -41,3 +41,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local test audio clips (host real MP3s externally)
+/public/audio/*.mp3
+/public/audio/*.wav
