@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from api import auth, submission_api, test_api
+from api import auth, submission_api, test_api, writing_rubric_api
 from core.config import settings
 from core.exception_handlers import register_exception_handlers
 from db.session import get_db
@@ -40,6 +40,11 @@ register_exception_handlers(app)
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(test_api.router, prefix="/api/tests", tags=["Tests"])
 app.include_router(submission_api.router, prefix="/api/submissions", tags=["Submissions"])
+app.include_router(
+    writing_rubric_api.router,
+    prefix="/api/writing/rubrics",
+    tags=["Writing Rubrics"],
+)
 
 
 # 4. BASIC HEALTH CHECK ENDPOINTS

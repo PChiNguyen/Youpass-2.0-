@@ -1,23 +1,52 @@
-
-
 services:
-  # 1. FastAPI Web API Service
   api:
-    build: .
+    build: ./backend
     container_name: ielts_api
     ports:
       - "8000:8000"
     volumes:
-      - .:/app
+      - ./backend:/app
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     environment:
       - PYTHONUNBUFFERED=1
       - DATABASE_URL=postgresql://postgres:root@db:5432/ielts_db
+      - REDIS_URL=redis://redis:6379/0
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
-  # 2. PostgreSQL Database Service
+  worker:
+    build: ./backend
+    container_name: ielts_worker
+    volumes:
+      - ./backend:/app
+    command: celery -A core.celery_app worker --pool=gevent --loglevel=info
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://postgres:root@db:5432/ielts_db
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    container_name: ielts_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   db:
     image: postgres:15-alpine
     container_name: ielts_db
@@ -36,7 +65,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # 3. Database Management GUI (pgAdmin)
   pgadmin:
     image: dpage/pgadmin4
     container_name: ielts_pgadmin

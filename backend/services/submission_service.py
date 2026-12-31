@@ -1,10 +1,12 @@
 # services/submission_service.py
+import base64
+import binascii
 import uuid
 from typing import Any
 
 from sqlalchemy.orm import Session
 
-from core.exceptions import ResourceNotFoundError
+from core.exceptions import AppException, ResourceNotFoundError
 from db.models.submission import Submission
 from db.models.test import SkillType, Test
 from repo.submission_repo import SubmissionRepo
@@ -19,6 +21,8 @@ from schemas.submission_schemas import (
     SubmissionHistoryItem,
     SubmissionReviewItem,
 )
+from schemas.writing_schemas import WritingSubmissionCreate
+from services.ai_service import normalize_writing_image
 from services.grading_service import GradingService
 
 
@@ -66,7 +70,11 @@ def build_review_items(test: Test, user_answers: dict[str, Any]) -> list[Submiss
 
 def _to_submission_detail(submission: Submission, test: Test | None) -> SubmissionDetailResponse:
     user_answers = submission.user_answers if isinstance(submission.user_answers, dict) else {}
-    review_items = build_review_items(test, user_answers) if test else []
+    review_items = (
+        build_review_items(test, user_answers)
+        if test and test.skill_type in (SkillType.READING, SkillType.LISTENING)
+        else []
+    )
     return SubmissionDetailResponse(
         id=submission.id,
         user_id=submission.user_id,
@@ -74,9 +82,24 @@ def _to_submission_detail(submission: Submission, test: Test | None) -> Submissi
         user_answers=user_answers,
         raw_score=submission.raw_score,
         achieved_band=submission.achieved_band,
+        status=submission.status,
+        ai_feedback=submission.ai_feedback,
         submitted_at=submission.submitted_at,
         review_items=review_items,
     )
+
+
+def _decode_and_normalize_task1_image(image_base64: str) -> bytes:
+    cleaned = image_base64.strip()
+    if cleaned.startswith("data:"):
+        _, _, cleaned = cleaned.partition(",")
+    try:
+        raw_bytes = base64.b64decode(cleaned, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise AppException(message="Invalid base64 image payload.") from exc
+
+    webp_bytes, _ = normalize_writing_image(raw_bytes)
+    return webp_bytes
 
 
 def _collect_submission_errors(
@@ -223,6 +246,7 @@ class SubmissionService:
                     test_title=test_title,
                     skill_type=skill,
                     category=category,
+                    status=sub.status,
                     raw_score=sub.raw_score,
                     total_questions=len(questions),
                     achieved_band=sub.achieved_band,
@@ -264,6 +288,59 @@ class SubmissionService:
             error_summary=error_summary,
             errors=errors,
         )
+
+    def create_writing_submission(
+        self,
+        user_id: uuid.UUID,
+        payload: WritingSubmissionCreate,
+    ) -> tuple[Submission, bytes | None]:
+        """Validates a Writing essay + optional Task 1 image and creates a pending Submission."""
+        test = self.test_repo.get_by_id(payload.test_id)
+        if not test or not test.is_published:
+            raise ResourceNotFoundError(message=f"Test with ID '{payload.test_id}' not found.")
+        if test.skill_type != SkillType.WRITING:
+            raise AppException(message="Selected test is not an IELTS Writing task.")
+
+        essay_clean = payload.essay.strip()
+        word_count = len(essay_clean.split())
+        if word_count < 15:
+            raise AppException(message="Please write at least 15 words before submitting.")
+
+        if payload.image_base64 and payload.task_type != "task1":
+            raise AppException(message="Chart images are only supported for Writing Task 1.")
+
+        normalized_image = (
+            _decode_and_normalize_task1_image(payload.image_base64)
+            if payload.image_base64
+            else None
+        )
+
+        user_answers: dict[str, Any] = {
+            "task_type": payload.task_type,
+            "prompt": payload.prompt.strip(),
+            "essay": essay_clean,
+            "word_count": word_count,
+            "target_band": payload.target_band,
+            "has_image": normalized_image is not None,
+        }
+        submission = self.submission_repo.create(
+            user_id=user_id,
+            test_id=test.id,
+            user_answers=user_answers,
+            raw_score=None,
+            achieved_band=None,
+            status="pending",
+            ai_feedback=None,
+        )
+        return submission, normalized_image
+
+    def mark_submission_failed(self, submission_id: uuid.UUID, reason: str) -> None:
+        submission = self.submission_repo.get_by_id(submission_id)
+        if not submission:
+            return
+        submission.status = "failed"
+        submission.ai_feedback = {"error": reason}
+        self.submission_repo.db.commit()
 
     def get_test_submissions(
         self, test_id: uuid.UUID, skip: int = 0, limit: int = 100

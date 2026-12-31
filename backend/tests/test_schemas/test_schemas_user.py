@@ -1,7 +1,9 @@
+from uuid import uuid4
+
 import pytest
 from pydantic import ValidationError
 
-from schemas.user_schemas import UserCreate, UserRegister, UserUpdate
+from schemas.user_schemas import UserCreate, UserRegister, UserResponse, UserUpdate
 
 
 def test_user_create_valid() -> None:
@@ -44,3 +46,8 @@ def test_user_update_validates_password_band_and_nullable_exam_date() -> None:
 
     clear_date = UserUpdate(exam_date=None)
     assert clear_date.model_dump(exclude_unset=True) == {"exam_date": None}
+
+
+def test_user_response_exposes_role_default() -> None:
+    user = UserResponse(id=uuid4(), email="student@example.com")
+    assert user.role == "student"

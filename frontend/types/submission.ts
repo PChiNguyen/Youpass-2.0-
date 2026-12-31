@@ -1,13 +1,68 @@
 import { SkillType } from '@/types/test';
 
+export type SubmissionStatus =
+  | 'pending'
+  | 'processing'
+  | 'completed'
+  | 'failed';
+
+export type WritingTaskType = 'task1' | 'task2';
+
+export type WritingCriterionKey =
+  | 'task_response'
+  | 'coherence_cohesion'
+  | 'lexical_resource'
+  | 'grammatical_range_accuracy';
+
+export interface WritingCriterionScore {
+  criterion: WritingCriterionKey;
+  label: string;
+  band: number;
+  feedback: string;
+}
+
+export interface WritingCorrectionItem {
+  original: string;
+  suggestion: string;
+  reason: string;
+}
+
+export interface WritingFeedback {
+  overall_band?: number;
+  task_type?: WritingTaskType;
+  summary?: string;
+  criteria?: WritingCriterionScore[];
+  strengths?: string[];
+  improvements?: string[];
+  corrections?: WritingCorrectionItem[];
+  chart_overview?: string | null;
+  error?: string;
+}
+
+export interface WritingSubmissionCreatePayload {
+  test_id: string;
+  task_type: WritingTaskType;
+  prompt: string;
+  essay: string;
+  target_band?: number | null;
+  image_base64?: string | null;
+}
+
+export interface WritingSubmissionAccepted {
+  submission_id: string;
+  status: SubmissionStatus;
+}
+
 export interface SubmissionItem {
   id: string;
   test_id: string;
   user_id: string;
   raw_score: number | null;
   achieved_band: number | null;
+  status?: SubmissionStatus;
+  ai_feedback?: WritingFeedback | null;
   submitted_at: string;
-  user_answers: Record<string, string>;
+  user_answers: Record<string, string | number | boolean | null>;
 }
 
 export interface SubmissionReviewItem {
@@ -38,6 +93,7 @@ export interface SubmissionHistoryItem {
   raw_score: number | null;
   total_questions: number;
   achieved_band: number | null;
+  status?: SubmissionStatus;
   submitted_at: string;
 }
 

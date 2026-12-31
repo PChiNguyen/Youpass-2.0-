@@ -1,11 +1,16 @@
 # api/submission_api.py
+import base64
+import logging
 import uuid
 
-from fastapi import APIRouter, Depends, Query, status
+import redis
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from kombu.exceptions import KombuError
 from sqlalchemy.orm import Session
 
 from api.deps import get_current_user
 from core.rate_limiter import RateLimiter
+from core.redis import get_redis_client, is_redis_configured
 from db.models.user import User
 from db.session import get_db
 from schemas.submission_schemas import (
@@ -15,9 +20,45 @@ from schemas.submission_schemas import (
     SubmissionDetailResponse,
     SubmissionResponse,
 )
+from schemas.writing_schemas import WritingSubmissionAcceptedResponse, WritingSubmissionCreate
 from services.submission_service import SubmissionService
+from workers.tasks import grade_writing_submission, run_writing_grading_in_background
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+WRITING_IMAGE_TTL_SECONDS = 900
+
+
+def _enqueue_writing_via_redis(
+    *,
+    service: SubmissionService,
+    submission_id: uuid.UUID,
+    normalized_image: bytes | None,
+) -> None:
+    image_key: str | None = None
+    redis_db = get_redis_client()
+    try:
+        if normalized_image is not None:
+            image_key = f"writing_img:{submission_id}"
+            encoded = base64.b64encode(normalized_image).decode("ascii")
+            redis_db.set(image_key, encoded, ex=WRITING_IMAGE_TTL_SECONDS)
+
+        grade_writing_submission.delay(str(submission_id), image_key)
+    except (redis.RedisError, KombuError, OSError) as exc:
+        logger.warning("Failed to enqueue writing grading task: %s", exc)
+        if image_key is not None:
+            try:
+                redis_db.delete(image_key)
+            except redis.RedisError:
+                pass
+        service.mark_submission_failed(
+            submission_id,
+            "Grading queue is temporarily unavailable. Please try again.",
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Writing grading queue is temporarily unavailable. Please retry shortly.",
+        ) from exc
 
 
 @router.post(
@@ -34,6 +75,44 @@ def create_submission(
     """Grades student answers automatically and persists the submission with review items."""
     service = SubmissionService(db)
     return service.create_submission_detail(user_id=current_user.id, submission_info=submission_in)
+
+
+@router.post(
+    "/writing",
+    response_model=WritingSubmissionAcceptedResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(RateLimiter(requests_limit=5, window_seconds=60))],
+)
+def submit_writing_for_grading(
+    writing_in: WritingSubmissionCreate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> WritingSubmissionAcceptedResponse:
+    """Queues an IELTS Writing essay (+ optional Task 1 image) for async AI grading."""
+    service = SubmissionService(db)
+    submission, normalized_image = service.create_writing_submission(
+        user_id=current_user.id,
+        payload=writing_in,
+    )
+
+    if is_redis_configured():
+        _enqueue_writing_via_redis(
+            service=service,
+            submission_id=submission.id,
+            normalized_image=normalized_image,
+        )
+    else:
+        background_tasks.add_task(
+            run_writing_grading_in_background,
+            submission.id,
+            normalized_image,
+        )
+
+    return WritingSubmissionAcceptedResponse(
+        submission_id=submission.id,
+        status="pending",
+    )
 
 
 @router.get("/me", response_model=list[SubmissionResponse])

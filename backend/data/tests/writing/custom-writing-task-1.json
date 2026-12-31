@@ -1,0 +1,31 @@
+{
+  "slug": "custom-writing-task-1",
+  "title": "[Custom Practice] Academic Writing Task 1",
+  "skill_type": "writing",
+  "category": "Task 1",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 0,
+      "duration_minutes": 20,
+      "cover_gradient": "from-rose-500 to-orange-600",
+      "question_types": [
+        "Custom Prompt & Chart Upload",
+        "Minimum 150 Words"
+      ],
+      "task_type": "task1",
+      "min_words": 150,
+      "is_custom": true
+    },
+    "passage": {
+      "id": "prompt",
+      "label": "Task 1 Academic",
+      "title": "Custom Academic Writing Task 1",
+      "paragraphs": [
+        "Paste or type your IELTS Academic Writing Task 1 prompt below, attach or paste (Ctrl+V) a chart/diagram image (.webp, .jpg, .png), and write at least 150 words."
+      ]
+    },
+    "question_groups": [],
+    "questions": []
+  }
+}

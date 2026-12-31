@@ -1,0 +1,32 @@
+{
+  "slug": "task2-remote-work-cities",
+  "title": "[Simulation] Remote Work & Urban Commuting",
+  "skill_type": "writing",
+  "category": "Task 2",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 1985,
+      "duration_minutes": 40,
+      "cover_gradient": "from-indigo-600 to-purple-700",
+      "question_types": [
+        "Advantages & Disadvantages",
+        "Minimum 250 Words"
+      ],
+      "task_type": "task2",
+      "min_words": 250,
+      "is_custom": false
+    },
+    "passage": {
+      "id": "prompt",
+      "label": "Task 2 Essay",
+      "title": "Remote Work & Modern Cities",
+      "paragraphs": [
+        "In many countries, a growing number of office workers now work from home for part or all of the week instead of commuting to city centers.",
+        "Do the advantages of this trend outweigh the disadvantages for society and local economies? Give reasons for your answer and include relevant examples from your own knowledge or experience. Write at least 250 words."
+      ]
+    },
+    "question_groups": [],
+    "questions": []
+  }
+}

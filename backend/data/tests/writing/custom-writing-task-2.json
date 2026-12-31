@@ -1,0 +1,31 @@
+{
+  "slug": "custom-writing-task-2",
+  "title": "[Custom Practice] Writing Task 2 Essay",
+  "skill_type": "writing",
+  "category": "Task 2",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 0,
+      "duration_minutes": 40,
+      "cover_gradient": "from-emerald-600 to-teal-700",
+      "question_types": [
+        "Custom Essay Prompt",
+        "Minimum 250 Words"
+      ],
+      "task_type": "task2",
+      "min_words": 250,
+      "is_custom": true
+    },
+    "passage": {
+      "id": "prompt",
+      "label": "Task 2 Essay",
+      "title": "Custom IELTS Writing Task 2",
+      "paragraphs": [
+        "Paste or type any IELTS Writing Task 2 essay question below and write a well-structured response of at least 250 words."
+      ]
+    },
+    "question_groups": [],
+    "questions": []
+  }
+}

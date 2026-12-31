@@ -66,6 +66,8 @@ class SubmissionResponse(SubmissionBase):
     user_id: UUID
     raw_score: float | None = None
     achieved_band: float | None = None
+    status: str = "completed"
+    ai_feedback: dict[str, Any] | None = None
     submitted_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -99,6 +101,7 @@ class SubmissionHistoryItem(BaseModel):
     raw_score: float | None = None
     total_questions: int = 0
     achieved_band: float | None = None
+    status: str = "completed"
     submitted_at: datetime
 
 
