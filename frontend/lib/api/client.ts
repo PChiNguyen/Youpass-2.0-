@@ -21,8 +21,13 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { token, headers, ...rest } = options;
 
+  const isJsonBody =
+    rest.body !== undefined &&
+    rest.body !== null &&
+    !(rest.body instanceof FormData);
+
   const mergedHeaders: Record<string, string> = {
-    ...(rest.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(isJsonBody ? { 'Content-Type': 'application/json' } : {}),
     ...(headers as Record<string, string>),
   };
 

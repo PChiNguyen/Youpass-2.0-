@@ -7,6 +7,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from core.config import settings
 from db.base import Base
+from db.models.rubric_doc import RubricDoc  # noqa: F401
 from db.models.submission import Submission  # noqa: F401
 from db.models.test import Test  # noqa: F401
 from db.models.user import User  # noqa: F401

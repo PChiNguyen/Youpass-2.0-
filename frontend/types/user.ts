@@ -2,6 +2,7 @@ export interface UserProfile {
   id: string;
   email: string;
   full_name: string | null;
+  role?: string;
   avatar_url: string | null;
   target_overall: number | null;
   target_reading: number | null;

@@ -200,3 +200,20 @@ def test_test_create_validates_audio_url() -> None:
                 skill_type=SkillType.LISTENING,
                 content={"audio_url": bad_url, "questions": []},
             )
+
+
+def test_writing_seed_and_rubric_files_valid() -> None:
+    tests_dir = Path(__file__).resolve().parents[2] / "data" / "tests" / "writing"
+    writing_files = {p.stem for p in tests_dir.glob("*.json")}
+    assert {
+        "custom-writing-task-1",
+        "custom-writing-task-2",
+        "task1-renewable-energy-chart",
+        "task2-remote-work-cities",
+    }.issubset(writing_files)
+
+    rubrics_dir = Path(__file__).resolve().parents[2] / "data" / "rubrics" / "writing"
+    rubric_files = sorted(rubrics_dir.glob("*.md"))
+    assert len(rubric_files) >= 2
+    total_chars = sum(len(p.read_text(encoding="utf-8")) for p in rubric_files)
+    assert 500 <= total_chars <= 25_000

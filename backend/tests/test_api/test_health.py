@@ -59,6 +59,6 @@ def test_alembic_single_head_linear_history() -> None:
     script = ScriptDirectory.from_config(alembic_cfg)
     heads = script.get_heads()
 
-    assert heads == ["c84f4b26664d"]
+    assert heads == ["d4a91e8b3c12"]
     revisions = list(script.walk_revisions())
-    assert len(revisions) == 5
+    assert len(revisions) == 6

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7
 
     SQLALCHEMY_DATABASE_URL: str = "sqlite:///./sql_app.db"
+    REDIS_URL: str = ""
     GEMINI_API_KEY: str = ""
     GOOGLE_CLIENT_ID: str = ""
 

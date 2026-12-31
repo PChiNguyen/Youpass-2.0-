@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from core.config import settings
 from core.security import create_access_token, get_password_hash
 from db.base import Base
+from db.models.rubric_doc import RubricDoc
 from db.models.submission import Submission
 from db.models.test import Test
 from db.models.user import User
@@ -156,3 +157,20 @@ def mock_submission(db_session: Session, mock_user: User, mock_test: Test):
     db_session.commit()
     db_session.refresh(submission)
     return submission
+
+
+# Add at the bottom of backend/tests/conftest.py:
+@pytest.fixture
+def mock_rubric_doc(db_session: Session) -> RubricDoc:
+    """Creates a default active IELTS Writing rubric document."""
+    doc = RubricDoc(
+        title="Task 2 Coherence Guideline",
+        task_type="task2",
+        doc_type="descriptor",
+        content="Band 7 requires clear progression throughout and a central topic per paragraph.",
+        is_active=True,
+    )
+    db_session.add(doc)
+    db_session.commit()
+    db_session.refresh(doc)
+    return doc

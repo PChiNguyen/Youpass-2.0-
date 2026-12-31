@@ -1,0 +1,32 @@
+{
+  "slug": "task1-renewable-energy-chart",
+  "title": "[Simulation] Global Renewable Electricity Share (2000–2020)",
+  "skill_type": "writing",
+  "category": "Task 1",
+  "is_published": true,
+  "content": {
+    "meta": {
+      "attempts_count": 1140,
+      "duration_minutes": 20,
+      "cover_gradient": "from-amber-500 to-rose-600",
+      "question_types": [
+        "Line Graph / Data Report",
+        "Minimum 150 Words"
+      ],
+      "task_type": "task1",
+      "min_words": 150,
+      "is_custom": false
+    },
+    "passage": {
+      "id": "prompt",
+      "label": "Task 1 Academic",
+      "title": "Renewable Electricity Share in Four Countries (2000–2020)",
+      "paragraphs": [
+        "The chart below compares the percentage of total electricity generated from renewable sources (wind, solar, and hydro) in Germany, Brazil, Japan, and Australia between 2000 and 2020. (Optional: paste or upload your own reference chart image to practice visual analysis.)",
+        "Summarize the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words."
+      ]
+    },
+    "question_groups": [],
+    "questions": []
+  }
+}

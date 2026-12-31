@@ -69,10 +69,11 @@ export const SKILL_CONFIGS: Record<SkillType, SkillConfig> = {
     label: 'Writing',
     unitLabel: 'Task',
     singleDrillLabel: 'Single-task practice',
-    enabled: false,
+    enabled: true,
     hubHref: '/skills/writing',
     catalogTitle: 'IELTS Writing Practice Hub',
-    catalogSubtitle: 'Academic Task 1 & Task 2 writing practice (coming soon)',
+    catalogSubtitle:
+      'Practice Academic Task 1 & Task 2 essays with AI band scoring and rubric feedback',
     categories: [
       { value: 'Task 1', label: 'Task 1', slug: 'task1' },
       { value: 'Task 2', label: 'Task 2', slug: 'task2' },
@@ -118,6 +119,7 @@ export function getCategoryBadgeStyle(category: string | null): string {
     case 'Passage 2':
     case 'Part 2':
     case 'Section 2':
+    case 'Task 2':
       return 'bg-blue-600 text-white';
     case 'Passage 3':
     case 'Part 3':
@@ -126,6 +128,8 @@ export function getCategoryBadgeStyle(category: string | null): string {
     case 'Part 4':
     case 'Section 4':
       return 'bg-cyan-700 text-white';
+    case 'Task 1':
+      return 'bg-rose-600 text-white';
     default:
       return 'bg-emerald-600 text-white';
   }

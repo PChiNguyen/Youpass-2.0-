@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Award, BookOpen, History } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Award,
+  BookOpen,
+  History,
+  Loader2,
+} from 'lucide-react';
 import { formatSubmittedDate } from '@/features/dashboard/utils/dashboard';
 import { getPracticeHref, getSkillConfig } from '@/lib/skills/config';
 import { SubmissionHistoryItem } from '@/types/submission';
@@ -84,11 +91,9 @@ export default function PracticeHistoryCard({
               {activeSkill === 'all' ? '' : `${activeSkill} `}tests yet!
             </p>
             <p className="text-xs text-gray-500">
-              {activeSkill === 'all' ||
-              activeSkill === 'reading' ||
-              activeSkill === 'listening'
-                ? 'Choose a Reading or Listening test and start practicing.'
-                : 'Writing and Speaking practice rooms are coming soon. Try Reading or Listening now!'}
+              {activeSkill === 'speaking'
+                ? 'Speaking practice rooms are coming soon. Try Reading, Listening, or Writing now!'
+                : 'Choose a Reading, Listening, or Writing task and start practicing.'}
             </p>
           </div>
           <Link
@@ -106,6 +111,17 @@ export default function PracticeHistoryCard({
               item.raw_score !== null && item.total_questions > 0
                 ? Math.round((item.raw_score / item.total_questions) * 100)
                 : null;
+            const isPending =
+              item.status === 'pending' || item.status === 'processing';
+            const isFailed = item.status === 'failed';
+            const isWritingFeedback =
+              item.skill_type === 'writing' &&
+              !isPending &&
+              !isFailed &&
+              item.achieved_band !== null;
+            const actionHref = isWritingFeedback
+              ? `/practice/writing/${item.test_id}?submission=${item.id}`
+              : getPracticeHref(item.skill_type, item.test_id);
 
             return (
               <div
@@ -147,6 +163,19 @@ export default function PracticeHistoryCard({
                     </div>
                   )}
 
+                  {isPending && (
+                    <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-xl text-xs font-bold">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> AI
+                      Grading...
+                    </span>
+                  )}
+
+                  {isFailed && (
+                    <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-xl text-xs font-bold">
+                      <AlertCircle className="w-3.5 h-3.5" /> Grading Failed
+                    </span>
+                  )}
+
                   {item.achieved_band !== null && (
                     <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-xl text-xs font-extrabold">
                       <Award className="w-3.5 h-3.5" /> Band{' '}
@@ -156,10 +185,11 @@ export default function PracticeHistoryCard({
 
                   {skillConfig.enabled ? (
                     <Link
-                      href={getPracticeHref(item.skill_type, item.test_id)}
+                      href={actionHref}
                       className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-xl transition-colors"
                     >
-                      Retake <ArrowRight className="w-3.5 h-3.5" />
+                      {isWritingFeedback ? 'View Feedback' : 'Retake'}{' '}
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   ) : (
                     <span className="text-[11px] font-semibold text-gray-400 px-2">

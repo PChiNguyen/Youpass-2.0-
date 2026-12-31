@@ -7,7 +7,13 @@ alembic upgrade head
 
 if [ -n "${REDIS_URL:-}" ]; then
     echo "Starting Celery worker..."
-    celery -A core.celery_app worker --pool=gevent --loglevel=info &
+    celery -A core.celery_app worker \
+        --pool=gevent \
+        --concurrency=2 \
+        --without-gossip \
+        --without-mingle \
+        --without-heartbeat \
+        --loglevel=info &
 else
     echo "REDIS_URL is not set; skipping Celery worker startup."
 fi
