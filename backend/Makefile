@@ -24,6 +24,9 @@ load-tests:
 req:
 	pip freeze > requirements.txt
 
+check-ai:
+	python -c "from dotenv import load_dotenv; load_dotenv(); from services.ai_service import AIService; res = AIService(timeout_ms=25000).grade_writing(task_type='task2', prompt='Some people think cities are better than rural areas. Discuss.', essay='Living in major cities offers many advantages for young professionals such as stronger career networks, reliable public transportation, and access to specialized healthcare services that rural towns often lack.'); print('OK:', res.overall_band, res.summary)"
+
 # ==============================================================================
 # 2. Quality Gates & Testing
 # ==============================================================================
