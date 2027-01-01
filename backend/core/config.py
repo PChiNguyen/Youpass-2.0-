@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     SQLALCHEMY_DATABASE_URL: str = "sqlite:///./sql_app.db"
     REDIS_URL: str = ""
     GEMINI_API_KEY: str = ""
+    GEMINI_MODELS: str = "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-2.5-flash-lite"
+    GEMINI_TIMEOUT_MS: int = 55_000
     GOOGLE_CLIENT_ID: str = ""
 
     BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:3000"]

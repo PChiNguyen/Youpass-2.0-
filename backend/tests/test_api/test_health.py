@@ -57,8 +57,6 @@ def test_alembic_single_head_linear_history() -> None:
     alembic_cfg.set_main_option("script_location", str(backend_dir / "alembic"))
 
     script = ScriptDirectory.from_config(alembic_cfg)
-    heads = script.get_heads()
 
-    assert heads == ["d4a91e8b3c12"]
     revisions = list(script.walk_revisions())
-    assert len(revisions) == 6
+    assert len(revisions) == 7

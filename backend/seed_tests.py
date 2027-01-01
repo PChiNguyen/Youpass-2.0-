@@ -7,12 +7,14 @@ from dotenv import load_dotenv
 # 1. Load .env BEFORE importing database modules
 load_dotenv()
 
+from db.models.rubric_doc import RubricDoc  # noqa: F401
 from db.models.submission import Submission  # noqa: F401
 from db.models.test import Test
 from db.models.user import User  # noqa: F401 - register SQLAlchemy relationship mappers
 from db.session import Sessionlocal
 from repo.test_repo import TestRepo
 from schemas.test_schemas import TestCreate
+from services.rubric_service import RubricService
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data" / "tests"
 
@@ -91,7 +93,11 @@ def import_tests_from_dir(data_dir: Path = DEFAULT_DATA_DIR) -> None:
                     updated_count += 1
                     print(f"Updated: {record.slug} ({record.title})")
 
-        print(f"Done! Created {created_count}, updated {updated_count} test(s).")
+        seeded_rubrics = RubricService(db).seed_default_rubrics()
+        print(
+            f"Done! Created {created_count}, updated {updated_count} test(s); "
+            f"seeded {len(seeded_rubrics)} default rubric document(s)."
+        )
     except Exception as exc:
         db.rollback()
         print(f"Error importing tests: {exc}")
