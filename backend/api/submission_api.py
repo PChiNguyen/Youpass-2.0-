@@ -9,6 +9,7 @@ from kombu.exceptions import KombuError
 from sqlalchemy.orm import Session
 
 from api.deps import get_current_user
+from core.config import settings
 from core.rate_limiter import RateLimiter
 from core.redis import get_redis_client, is_redis_configured
 from db.models.user import User
@@ -96,7 +97,7 @@ def submit_writing_for_grading(
         payload=writing_in,
     )
 
-    if is_redis_configured():
+    if settings.USE_CELERY and is_redis_configured():
         _enqueue_writing_via_redis(
             service=service,
             submission_id=submission.id,

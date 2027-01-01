@@ -3,11 +3,13 @@ import io
 import uuid
 from unittest.mock import MagicMock, patch
 
+import pytest
 import redis
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy.orm import Session
 
+from core.config import settings
 from db.models.submission import Submission
 from db.models.test import SkillType
 from db.models.user import User
@@ -32,8 +34,10 @@ def test_submit_writing_queues_task1_with_image_and_polls_result(
     client: TestClient,
     db_session: Session,
     user_token: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """When REDIS_URL is set, stores normalized WebP image in Redis, queues Celery, and polls."""
+    """When USE_CELERY=True and REDIS_URL is set, stores WebP in Redis, queues Celery, and polls."""
+    monkeypatch.setattr(settings, "USE_CELERY", True)
     writing_test = TestRepo(db_session).create(
         slug="writing-api-task1",
         title="Task 1 Chart Drill",
@@ -77,12 +81,14 @@ def test_submit_writing_queues_task1_with_image_and_polls_result(
     assert poll_res.json()["status"] == "pending"
 
 
-def test_submit_writing_background_fallback_when_redis_unconfigured(
+def test_submit_writing_background_fallback_when_celery_disabled(
     client: TestClient,
     db_session: Session,
     user_token: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """When REDIS_URL is empty, schedules FastAPI BackgroundTasks without touching Redis/Celery."""
+    """When USE_CELERY=False (even if REDIS_URL is set for RateLimiter), uses BackgroundTasks."""
+    monkeypatch.setattr(settings, "USE_CELERY", False)
     writing_test = TestRepo(db_session).create(
         slug="writing-api-bg-fallback",
         title="Task 2 Local Fallback",
@@ -93,7 +99,7 @@ def test_submit_writing_background_fallback_when_redis_unconfigured(
     headers = {"Authorization": f"Bearer {user_token}"}
 
     with (
-        patch("api.submission_api.is_redis_configured", return_value=False),
+        patch("api.submission_api.is_redis_configured", return_value=True),
         patch("api.submission_api.grade_writing_submission.delay") as mock_delay,
         patch("api.submission_api.run_writing_grading_in_background") as mock_bg_runner,
     ):
@@ -118,8 +124,10 @@ def test_submit_writing_rejects_image_on_task2_and_handles_redis_down(
     client: TestClient,
     db_session: Session,
     user_token: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Rejects Task 2 images cleanly (400) and returns 503 if Redis broker fails."""
+    """Rejects Task 2 images cleanly (400) and returns 503 if Celery+Redis broker fails."""
+    monkeypatch.setattr(settings, "USE_CELERY", True)
     writing_test = TestRepo(db_session).create(
         slug="writing-api-task2",
         title="Task 2 Essay Drill",
