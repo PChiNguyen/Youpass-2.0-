@@ -24,12 +24,13 @@ COPY --from=builder /install /usr/local
 # Copy the rest of your backend source code into the container
 COPY . .
 
-# Create a secure non-root user and assign ownership of the app directory
-RUN useradd -m appuser && chown -R appuser:appuser /app
+# Strip Windows CRLF line endings from start.sh and set non-root ownership
+RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh \
+    && useradd -m appuser && chown -R appuser:appuser /app
 USER appuser
 
 # Expose the port FastAPI runs on
 EXPOSE 8000
 
-# Start the application using Uvicorn
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Run Alembic migrations, optional Celery worker, and Uvicorn
+CMD ["bash", "/app/start.sh"]
