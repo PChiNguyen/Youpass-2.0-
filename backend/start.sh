@@ -5,7 +5,7 @@ set -e
 echo "Running Alembic database migrations..."
 alembic upgrade head
 
-if [ -n "${REDIS_URL:-}" ]; then
+if [ "${USE_CELERY:-false}" = "true" ] && [ -n "${REDIS_URL:-}" ]; then
     echo "Starting Celery worker..."
     celery -A core.celery_app worker \
         --pool=threads \
@@ -15,7 +15,7 @@ if [ -n "${REDIS_URL:-}" ]; then
         --without-heartbeat \
         --loglevel=info &
 else
-    echo "REDIS_URL is not set; skipping Celery worker startup."
+    echo "USE_CELERY is not enabled; skipping Celery worker startup."
 fi
 
 echo "Starting FastAPI server..."

@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     SQLALCHEMY_DATABASE_URL: str = "sqlite:///./sql_app.db"
     REDIS_URL: str = ""
+    USE_CELERY: bool = False
     GEMINI_API_KEY: str = ""
     GEMINI_MODELS: str = "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-2.5-flash-lite"
     GEMINI_TIMEOUT_MS: int = 55_000
