@@ -118,7 +118,7 @@ def _normalize_writing_feedback(
 
 
 class AIService:
-    FALLBACK_MODELS = ("gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite")
+    FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash")
     DEFAULT_TIMEOUT_MS = 15_000
 
     def __init__(
