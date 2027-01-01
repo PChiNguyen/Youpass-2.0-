@@ -7,6 +7,7 @@ import redis
 from sqlalchemy.orm import Session
 
 from core.celery_app import celery_app
+from core.config import settings
 from core.exceptions import ThirdPartyServiceError
 from core.redis import get_redis_client
 from db.models.submission import Submission
@@ -15,8 +16,6 @@ from services.ai_service import AIService
 from services.rubric_service import RubricService
 
 logger = logging.getLogger(__name__)
-
-WRITING_AI_TIMEOUT_MS = 45_000
 
 
 def _read_image_from_redis(
@@ -52,6 +51,20 @@ def _mark_failed(db: Session, submission: Submission, message: str) -> None:
     db.commit()
 
 
+def _is_retryable_third_party_error(exc: ThirdPartyServiceError) -> bool:
+    if isinstance(exc.payload, dict) and exc.payload.get("retryable") is False:
+        return False
+    return True
+
+
+def _safe_ai_error_message(exc: ThirdPartyServiceError) -> str:
+    if "missing" in exc.message.lower():
+        return "Gemini API key is not configured on the server."
+    if not _is_retryable_third_party_error(exc):
+        return "AI provider rejected the request. Check GEMINI_API_KEY and GEMINI_MODELS."
+    return "AI grading timed out or provider is temporarily busy. Please try again."
+
+
 def process_writing_submission(
     db: Session,
     submission_id: uuid.UUID,
@@ -84,7 +97,7 @@ def process_writing_submission(
         if image_bytes is not None
         else _read_image_from_redis(image_redis_key, redis_client)
     )
-    grader = ai_service or AIService(timeout_ms=WRITING_AI_TIMEOUT_MS)
+    grader = ai_service or AIService(timeout_ms=settings.GEMINI_TIMEOUT_MS)
 
     feedback = grader.grade_writing(
         task_type=task_type,
@@ -119,14 +132,11 @@ def run_writing_grading_in_background(
             image_bytes=image_bytes,
             ai_service=ai_service,
         )
-    except ThirdPartyServiceError:
+    except ThirdPartyServiceError as exc:
+        logger.warning("Background AI grading failed for '%s': %s", submission_id, exc.message)
         submission = db.query(Submission).filter(Submission.id == submission_id).first()
         if submission:
-            _mark_failed(
-                db,
-                submission,
-                "AI grading service is temporarily busy. Please try again shortly.",
-            )
+            _mark_failed(db, submission, _safe_ai_error_message(exc))
     except Exception:
         logger.exception("Unexpected error grading writing submission '%s'", submission_id)
         submission = db.query(Submission).filter(Submission.id == submission_id).first()
@@ -145,9 +155,9 @@ def health_ping_task() -> dict[str, str]:
 @celery_app.task(
     bind=True,
     name="grade_writing_submission",
-    max_retries=2,
-    soft_time_limit=60,
-    time_limit=75,
+    max_retries=1,
+    soft_time_limit=120,
+    time_limit=150,
 )
 def grade_writing_submission(
     self: Any,
@@ -168,17 +178,13 @@ def grade_writing_submission(
         )
         return {"submission_id": submission_id, "status": result_status}
     except ThirdPartyServiceError as exc:
-        if self.request.retries < self.max_retries:
-            countdown = 4 * (self.request.retries + 1)
-            raise self.retry(exc=exc, countdown=countdown) from exc
+        if _is_retryable_third_party_error(exc) and self.request.retries < self.max_retries:
+            raise self.retry(exc=exc, countdown=4) from exc
 
+        logger.warning("Celery AI grading failed for '%s': %s", submission_id, exc.message)
         submission = db.query(Submission).filter(Submission.id == parsed_id).first()
         if submission:
-            _mark_failed(
-                db,
-                submission,
-                "AI grading service is temporarily busy. Please try again shortly.",
-            )
+            _mark_failed(db, submission, _safe_ai_error_message(exc))
         _delete_image_from_redis(image_redis_key, redis_client)
         return {"submission_id": submission_id, "status": "failed"}
     except Exception as exc:

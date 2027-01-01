@@ -11,7 +11,7 @@ import {
 } from '@/types/submission';
 
 const POLL_INTERVAL_MS = 2_500;
-const MAX_POLL_ATTEMPTS = 36;
+const MAX_POLL_ATTEMPTS = 48;
 
 export function useWritingSubmission(testId: string | undefined) {
   const token = useAuthStore((state) => state.token);
@@ -69,7 +69,7 @@ export function useWritingSubmission(testId: string | undefined) {
 
     if (!cancelledRef.current) {
       setSubmitError(
-        'AI grading is taking longer than expected. Check Dashboard History in a moment or retry.'
+        'AI grading timed out after 2 minutes. Please check your worker/API key or retry.'
       );
       setPolling(false);
     }

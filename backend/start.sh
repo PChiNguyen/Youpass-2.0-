@@ -8,7 +8,7 @@ alembic upgrade head
 if [ -n "${REDIS_URL:-}" ]; then
     echo "Starting Celery worker..."
     celery -A core.celery_app worker \
-        --pool=gevent \
+        --pool=threads \
         --concurrency=2 \
         --without-gossip \
         --without-mingle \
